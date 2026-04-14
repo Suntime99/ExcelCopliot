@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "dgSpecHash": "ybhHrd/LV5o=",
+  "success": true,
+  "projectFilePath": "D:\\A21-Trae项目\\ExcelCopilotAI\\ExcelCopilotAI.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\huangzhen\\.nuget\\packages\\exceldna.addin\\1.7.0\\exceldna.addin.1.7.0.nupkg.sha512",
+    "C:\\Users\\huangzhen\\.nuget\\packages\\exceldna.integration\\1.7.0\\exceldna.integration.1.7.0.nupkg.sha512",
+    "C:\\Users\\huangzhen\\.nuget\\packages\\exceldna.interop\\15.0.1\\exceldna.interop.15.0.1.nupkg.sha512",
+    "C:\\Users\\huangzhen\\.nuget\\packages\\microsoft.csharp\\4.3.0\\microsoft.csharp.4.3.0.nupkg.sha512",
+    "C:\\Users\\huangzhen\\.nuget\\packages\\microsoft.web.webview2\\1.0.2739.15\\microsoft.web.webview2.1.0.2739.15.nupkg.sha512",
+    "C:\\Users\\huangzhen\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

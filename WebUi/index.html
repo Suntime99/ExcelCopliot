@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Excel Copilot AI</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: #f8f9fa;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+      #app {
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.hasBridge = typeof window.chrome !== 'undefined' && typeof window.chrome.webview !== 'undefined';
+      
+      window.sendMessageToHost = function(message) {
+        if (!window.hasBridge) {
+          console.warn('WebView2 bridge not available');
+          return;
+        }
+        try {
+          window.chrome.webview.postMessage(message);
+        } catch (e) {
+          console.error('Failed to send message:', e);
+        }
+      };
+      
+      window.addEventListener('message', function(event) {
+        if (event.source !== window) return;
+        
+        try {
+          const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          window.dispatchEvent(new CustomEvent('hostMessage', { detail: msg }));
+        } catch (e) {
+          console.error('Failed to parse host message:', e);
+        }
+      });
+      
+      if (window.hasBridge) {
+        window.chrome.webview.addEventListener('message', function(event) {
+          try {
+            const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+            window.dispatchEvent(new CustomEvent('hostMessage', { detail: msg }));
+          } catch (e) {
+            console.error('Failed to parse host message:', e);
+          }
+        });
+        
+        window.sendMessageToHost({
+          type: 'UI_READY',
+          requestId: 'init-001',
+          payload: { version: '1.0.0' }
+        });
+      }
+    </script>
+  </body>
+</html>

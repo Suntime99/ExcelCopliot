@@ -1,0 +1,2832 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Copilot</title>
+  <style>
+    /* ============================================================
+       Office Fluent Design —— 设计令牌
+       ============================================================ */
+    :root {
+      /* 中性色板 - Office 标准 */
+      --neutral-1: #faf9f8;
+      --neutral-2: #f3f2f1;
+      --neutral-3: #edebe9;
+      --neutral-4: #d2d0ce;
+      --neutral-5: #8a8886;
+      --neutral-6: #605e5c;
+      --neutral-7: #323130;
+      --neutral-8: #201f1e;
+
+      /* 品牌色 - Office 蓝 */
+      --brand: #0078d4;
+      --brand-hover: #106ebe;
+      --brand-pressed: #005a9e;
+      --brand-subtle: #deecf9;
+
+      /* 语义色 */
+      --success: #107c10;
+      --success-bg: #dff6dd;
+      --danger: #d13438;
+      --danger-bg: #fde7e9;
+      --warning: #ffb900;
+      --warning-bg: #fff4ce;
+
+      /* 字体 */
+      --font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+      --font-size-xs: 10px;
+      --font-size-sm: 11px;
+      --font-size-md: 12px;
+      --font-size-lg: 13px;
+      --font-size-xl: 14px;
+      --font-size-xxl: 20px;
+      --line-height: 1.4;
+
+      /* 间距 */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 20px;
+
+      /* 圆角 */
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --radius-lg: 8px;
+
+      /* 阴影 */
+      --shadow-2: 0 1px 2px rgba(0,0,0,.08);
+      --shadow-4: 0 2px 4px rgba(0,0,0,.1);
+      --shadow-8: 0 4px 8px rgba(0,0,0,.12);
+      --shadow-16: 0 8px 16px rgba(0,0,0,.14);
+    }
+
+    /* ============================================================
+       基础重置
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--neutral-1);
+      color: var(--neutral-7);
+      font-family: var(--font-family);
+      font-size: var(--font-size-md);
+      line-height: var(--line-height);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================================
+       应用容器
+       ============================================================ */
+    .app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       顶部信息栏 —— 紧凑型，仅显示模型名 + 连接状态
+       ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-lg);
+      background: var(--neutral-2);
+      border-bottom: 1px solid var(--neutral-4);
+      flex-shrink: 0;
+      height: 32px;
+    }
+    .topbar-model {
+      font-size: var(--font-size-sm);
+      color: var(--neutral-6);
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.green { background: var(--success); }
+    .status-dot.yellow { background: var(--warning); }
+    .status-dot.red { background: var(--danger); }
+
+    /* ============================================================
+       内容区 —— 左侧导航栏 + 右侧页面
+       ============================================================ */
+    .content {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* ============================================================
+       左侧导航栏 —— 48px 宽，浅色背景
+       ============================================================ */
+    .rail {
+      width: 48px;
+      background: var(--neutral-2);
+      border-right: 1px solid var(--neutral-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      padding: var(--space-sm) 0;
+    }
+
+    /* 导航按钮组 - 核心功能（顶部） */
+    .rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .rail-divider {
+      width: 24px;
+      height: 1px;
+      background: var(--neutral-4);
+      margin: var(--space-sm) 0;
+    }
+    .rail-spacer { flex: 1; }
+
+    /* 导航按钮 */
+    .rail-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--neutral-6);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      padding: 0;
+      position: relative;
+    }
+    .rail-btn:hover {
+      background: var(--neutral-3);
+      border-color: var(--neutral-4);
+    }
+    .rail-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .rail-btn.active:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    /* 底部快捷操作栏 */
+    .rail-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--neutral-4);
+      margin-top: var(--space-sm);
+    }
+    .rail-action-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-md);
+      background: var(--neutral-1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--neutral-6);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      padding: 0;
+    }
+    .rail-action-btn:hover {
+      background: var(--neutral-3);
+      border-color: var(--neutral-5);
+    }
+
+    /* ============================================================
+       主内容区
+       ============================================================ */
+    .main {
+      flex: 1;
+      display: flex;
+      min-width: 0;
+      background: var(--neutral-1);
+    }
+
+    /* ============================================================
+       页面容器
+       ============================================================ */
+    .page {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .page.active { display: flex; }
+
+    /* ============================================================
+       聊天页
+       ============================================================ */
+    /* 聊天顶栏 */
+    .chat-topbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      border-bottom: 1px solid var(--neutral-4);
+      background: var(--neutral-1);
+      flex-shrink: 0;
+    }
+    .model-selector {
+      height: 28px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-sm);
+      background: var(--neutral-1);
+      font-size: var(--font-size-sm);
+      color: var(--neutral-7);
+      font-family: var(--font-family);
+      cursor: pointer;
+      min-width: 140px;
+      max-width: 220px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .model-selector:focus {
+      border-color: var(--brand);
+      background: var(--brand-subtle);
+      outline: none;
+    }
+    .chat-topbar-spacer { flex: 1; }
+    .chat-topbar-btn {
+      height: 28px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-sm);
+      background: var(--neutral-1);
+      font-size: var(--font-size-sm);
+      color: var(--neutral-6);
+      cursor: pointer;
+      font-family: var(--font-family);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .chat-topbar-btn:hover {
+      background: var(--neutral-3);
+      border-color: var(--neutral-5);
+    }
+
+    /* 聊天消息区 */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-lg);
+      min-height: 0;
+    }
+
+    /* 消息气泡 */
+    .bubble {
+      max-width: 85%;
+      margin: var(--space-sm) 0;
+      padding: var(--space-md);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      border: 1px solid var(--neutral-4);
+      word-break: break-word;
+    }
+    .bubble.user {
+      margin-left: auto;
+      background: var(--brand-subtle);
+      border-color: #c7ddf5;
+    }
+    .bubble.error {
+      background: var(--danger-bg);
+      border-color: #f1c1c3;
+    }
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--neutral-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--neutral-6);
+      flex-shrink: 0;
+    }
+    .bubble.user .avatar {
+      background: var(--brand);
+      color: #fff;
+    }
+    .role-name {
+      font-weight: 600;
+      font-size: var(--font-size-sm);
+      color: var(--neutral-7);
+    }
+    .bubble-body {
+      font-size: var(--font-size-md);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      color: var(--neutral-7);
+    }
+
+    /* 流式输出动画指示 */
+    .typing-indicator {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neutral-5);
+      animation: blink 1.2s infinite;
+      margin-left: var(--space-xs);
+      vertical-align: middle;
+    }
+    @keyframes blink { 0%,100%{opacity:.2} 50%{opacity:1} }
+
+    /* 输入区 */
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-lg);
+      border-top: 1px solid var(--neutral-4);
+      background: var(--neutral-1);
+      flex-shrink: 0;
+    }
+    .composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .composer-row textarea {
+      flex: 1;
+      min-width: 0;
+    }
+    .template-selector {
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-sm);
+      background: var(--neutral-1);
+      font-size: var(--font-size-xs);
+      color: var(--neutral-6);
+      font-family: var(--font-family);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .template-selector:focus {
+      border-color: var(--brand);
+      background: var(--brand-subtle);
+      outline: none;
+    }
+    .attachment-indicator {
+      font-size: var(--font-size-xs);
+      color: var(--neutral-5);
+      display: none;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0 var(--space-sm);
+    }
+    .attachment-indicator.visible { display: flex; }
+
+    /* ============================================================
+       通用输入控件
+       ============================================================ */
+    input, select, textarea {
+      height: 32px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-md);
+      font-family: var(--font-family);
+      color: var(--neutral-7);
+      background: var(--neutral-1);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      background: var(--brand-subtle);
+      outline: none;
+    }
+    textarea {
+      height: auto;
+      min-height: 80px;
+      padding: var(--space-sm);
+      resize: none;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       通用按钮
+       ============================================================ */
+    button {
+      height: 32px;
+      padding: 0 var(--space-lg);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #fff;
+      font-size: var(--font-size-md);
+      font-weight: 500;
+      font-family: var(--font-family);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+    }
+    button:hover { background: var(--brand-hover); }
+    button:active { background: var(--brand-pressed); }
+    button.secondary {
+      background: var(--neutral-1);
+      color: var(--neutral-7);
+      border-color: var(--neutral-4);
+    }
+    button.secondary:hover {
+      background: var(--neutral-3);
+      border-color: var(--neutral-5);
+    }
+    button.secondary:active {
+      background: var(--neutral-4);
+    }
+    button:disabled {
+      background: var(--neutral-3);
+      color: var(--neutral-5);
+      border-color: var(--neutral-4);
+      cursor: not-allowed;
+    }
+    button.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    button.danger:hover { background: #c42d31; }
+
+    /* ============================================================
+       工具页
+       ============================================================ */
+    .tools-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-xl);
+    }
+    .tools-header {
+      margin-bottom: var(--space-lg);
+    }
+    .tools-title {
+      font-size: var(--font-size-xl);
+      font-weight: 600;
+      color: var(--neutral-8);
+    }
+    .tools-desc {
+      font-size: var(--font-size-sm);
+      color: var(--neutral-5);
+      margin-top: var(--space-xs);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--neutral-5); }
+    .card-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      color: var(--neutral-8);
+      margin-bottom: var(--space-xs);
+    }
+    .card-desc {
+      font-size: var(--font-size-sm);
+      color: var(--neutral-5);
+      margin-bottom: var(--space-md);
+      line-height: 1.5;
+    }
+    .card-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       配置页
+       ============================================================ */
+    .cfg-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-xl);
+    }
+    .cfg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-lg);
+    }
+    .cfg-title {
+      font-size: var(--font-size-xl);
+      font-weight: 600;
+      color: var(--neutral-8);
+    }
+    .cfg-help {
+      font-size: var(--font-size-sm);
+      color: var(--neutral-5);
+    }
+    .cfg-layout {
+      display: flex;
+      gap: var(--space-lg);
+    }
+    .cfg-side-nav {
+      width: 160px;
+      flex-shrink: 0;
+    }
+    .cfg-nav {
+      background: #fff;
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .cfg-tab {
+      width: 100%;
+      height: auto;
+      padding: var(--space-sm) var(--space-md);
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: var(--font-size-md);
+      color: var(--neutral-6);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease, color 0.15s ease;
+      border-radius: 0;
+    }
+    .cfg-tab:hover { background: var(--neutral-3); }
+    .cfg-tab.active {
+      background: var(--brand-subtle);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .cfg-tab .badge {
+      font-size: var(--font-size-xs);
+      color: var(--neutral-5);
+    }
+    .cfg-tab.active .badge { color: var(--brand); }
+    .cfg-tab-badge {
+      font-size: var(--font-size-xs);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--neutral-3);
+      color: var(--neutral-5);
+    }
+    .cfg-tab.active .cfg-tab-badge {
+      background: var(--brand-subtle);
+      color: var(--brand);
+    }
+
+    .cfg-main { flex: 1; min-width: 0; }
+    .cfg-section { display: none; }
+    .cfg-section.active { display: block; }
+    .cfg-section-head { margin-bottom: var(--space-lg); }
+    .cfg-section-name {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      color: var(--neutral-8);
+      margin-bottom: var(--space-xs);
+    }
+    .cfg-section-desc {
+      font-size: var(--font-size-sm);
+      color: var(--neutral-5);
+    }
+
+    .cfg-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .cfg-row {
+      display: flex;
+      gap: var(--space-lg);
+      align-items: flex-start;
+    }
+    .cfg-label {
+      width: 140px;
+      flex-shrink: 0;
+      font-size: var(--font-size-md);
+      color: var(--neutral-6);
+      padding-top: 7px;
+    }
+    .cfg-control { flex: 1; min-width: 0; }
+    .cfg-control input,
+    .cfg-control select,
+    .cfg-control textarea {
+      width: 100%;
+      max-width: 480px;
+    }
+    .cfg-control input[type="number"] { width: 150px; max-width: 150px; }
+    .cfg-control textarea { height: 80px; resize: vertical; }
+    .cfg-hint {
+      font-size: var(--font-size-xs);
+      color: var(--neutral-5);
+      margin-top: var(--space-xs);
+    }
+
+    .cfg-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--neutral-4);
+    }
+
+    /* 模型注册列表 */
+    .model-list {
+      background: #fff;
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: var(--space-xl);
+    }
+    .model-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--neutral-2);
+      border-bottom: 1px solid var(--neutral-4);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--neutral-6);
+    }
+    .model-list-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .model-list-actions button {
+      height: 24px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #fff;
+      font-size: var(--font-size-xs);
+      cursor: pointer;
+      font-family: var(--font-family);
+      transition: background 0.15s ease;
+    }
+    .model-list-actions button:hover {
+      background: var(--brand-hover);
+    }
+    .model-table-header {
+      display: grid;
+      grid-template-columns: 1fr 100px 1fr 90px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--neutral-2);
+      border-bottom: 1px solid var(--neutral-4);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--neutral-5);
+    }
+    .model-table-header span {
+      padding: var(--space-xs) 0;
+    }
+    .model-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 1fr 90px;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--neutral-3);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .model-row:last-child { border-bottom: none; }
+    .model-row:hover { background: var(--neutral-2); }
+    .model-row.active {
+      background: var(--brand-subtle);
+      border-left: 3px solid var(--brand);
+    }
+    .model-row-cell {
+      font-size: var(--font-size-md);
+      color: var(--neutral-7);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .model-row-cell.alias {
+      font-weight: 600;
+    }
+    .model-row-cell.vendor {
+      color: var(--neutral-6);
+      font-size: var(--font-size-sm);
+    }
+    .model-row-cell.model-name {
+      color: var(--neutral-6);
+      font-size: var(--font-size-sm);
+    }
+    .model-row-cell.status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--font-size-xs);
+    }
+    .model-row-cell.status .status-dot {
+      width: 6px;
+      height: 6px;
+    }
+    .model-row-cell.status.configured { color: var(--success); }
+    .model-row-cell.status.not-configured { color: var(--danger); }
+    .model-row-cell.actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+    .model-action-btn {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+      opacity: 0.5;
+      transition: all 0.15s;
+    }
+    .model-action-btn:hover {
+      opacity: 1;
+      background: var(--neutral-2);
+      border-color: var(--neutral-3);
+    }
+    .model-action-btn.delete-btn:hover {
+      color: var(--danger);
+      background: var(--danger-bg, #fef2f2);
+      border-color: var(--danger-border, #fecaca);
+    }
+    .model-row:hover .model-action-btn {
+      opacity: 0.8;
+    }
+    .model-row-badge {
+      font-size: var(--font-size-xs);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-subtle);
+      color: var(--brand);
+      font-weight: 500;
+    }
+    .model-empty {
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--neutral-5);
+      font-size: var(--font-size-sm);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--font-size-sm);
+      color: var(--brand);
+      cursor: pointer;
+      margin-bottom: var(--space-lg);
+      border: none;
+      background: none;
+      font-family: var(--font-family);
+      padding: 0;
+      transition: color 0.15s ease;
+    }
+    .back-link:hover {
+      color: var(--brand-hover);
+      text-decoration: underline;
+    }
+
+    /* ============================================================
+       会话管理页
+       ============================================================ */
+    .sessions-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-xl);
+    }
+    .session-list {
+      margin-top: var(--space-md);
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--neutral-3);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .session-row:last-child { border-bottom: none; }
+    .session-row:hover { background: var(--neutral-2); }
+    .session-row.active {
+      background: var(--brand-subtle);
+    }
+    .session-name {
+      font-size: var(--font-size-md);
+      font-weight: 500;
+      color: var(--neutral-7);
+    }
+    .session-meta {
+      font-size: var(--font-size-xs);
+      color: var(--neutral-5);
+    }
+    .session-empty { color: var(--neutral-5); font-size: var(--font-size-sm); padding: var(--space-lg); text-align: center; }
+    .session-item {
+      display: flex; align-items: center; gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--neutral-3);
+      cursor: pointer; transition: background 0.1s;
+      font-size: var(--font-size-sm);
+    }
+    .session-item:hover { background: var(--neutral-2); }
+    .session-item.active { background: var(--brand-subtle); }
+    .session-item-name { flex: 1; font-weight: 600; color: var(--neutral-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session-item-meta { color: var(--neutral-5); font-size: var(--font-size-xs); white-space: nowrap; }
+    .session-item-actions { display: flex; gap: 4px; }
+    .session-item-actions button { background: none; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; padding: 2px 6px; opacity: 0.4; transition: all 0.15s; }
+    .session-item-actions button:hover { opacity: 1; background: var(--neutral-2); }
+    .session-item-actions .del-btn:hover { color: var(--danger); }
+    .session-sort-btn { background: none; border: none; cursor: pointer; font-size: var(--font-size-xs); color: var(--neutral-5); padding: 2px 4px; }
+    .session-sort-btn:hover { color: var(--brand); }
+
+    /* ============================================================
+       日志弹窗
+       ============================================================ */
+    .mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal {
+      width: min(800px, 90vw);
+      background: #fff;
+      border: 1px solid var(--neutral-4);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-16);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: 1px solid var(--neutral-4);
+      background: var(--neutral-2);
+    }
+    .modal-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      color: var(--neutral-8);
+    }
+    .modal-body { padding: var(--space-lg); }
+
+    /* ============================================================
+       Toast 通知
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: var(--space-xl);
+      right: var(--space-xl);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-size: var(--font-size-md);
+      font-weight: 500;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    .toast.info { background: var(--brand); }
+
+    /* ============================================================
+       滚动条美化
+       ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--neutral-4);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neutral-5); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ========== 顶部信息栏 ========== -->
+    <div class="topbar">
+      <div class="status-dot red" id="statusDot"></div>
+      <span class="topbar-model" id="topbarModel">未配置</span>
+    </div>
+
+    <!-- ========== 内容区 ========== -->
+    <div class="content">
+      <!-- 左侧导航栏 -->
+      <div class="rail">
+        <!-- 核心功能组 -->
+        <div class="rail-group">
+          <button class="rail-btn active" id="railChat" title="对话">&#x1F4AC;</button>
+          <button class="rail-btn" id="railTools" title="工具">&#x1F527;</button>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <!-- 管理功能组 -->
+        <div class="rail-group">
+          <button class="rail-btn" id="railConfig" title="设置">&#x2699;&#xFE0F;</button>
+          <button class="rail-btn" id="railSessions" title="会话管理">&#x1F4CB;</button>
+          <button class="rail-btn" id="railLogs" title="查看日志">&#x1F4CA;</button>
+        </div>
+
+        <div class="rail-spacer"></div>
+
+        <!-- 底部快捷操作 -->
+        <div class="rail-actions">
+          <button class="rail-action-btn" id="railSel" title="引用选区">&#x1F5C2;</button>
+          <button class="rail-action-btn" id="railAnalyze" title="分析选区">&#x1F50D;</button>
+          <button class="rail-action-btn" id="railReport" title="写入报告">&#x1F4DD;</button>
+        </div>
+      </div>
+
+      <!-- 右侧主内容区 -->
+      <div class="main">
+        <!-- ===== 聊天页 ===== -->
+        <div class="page active" id="pageChat">
+          <!-- 聊天顶栏：模型选择 + 操作按钮 -->
+          <div class="chat-topbar">
+            <select class="model-selector" id="chatModelSelector" title="切换模型">
+              <option value="">加载中...</option>
+            </select>
+            <select class="template-selector" id="templateSelector" title="对话类型">
+              <option value="freeform">通用对话</option>
+              <option value="selection_analyze">选区分析</option>
+              <option value="write_table">落表(JSON)</option>
+              <option value="write_orchestration">编排(JSON)</option>
+            </select>
+            <button class="chat-topbar-btn secondary" id="btnRefSel" title="引用选区">
+              &#x1F5C2; 引用选区
+            </button>
+            <span class="attachment-indicator" id="attachmentIndicator">&#x1F4C4; 已引用</span>
+            <div class="chat-topbar-spacer"></div>
+            <button class="chat-topbar-btn secondary" id="btnNewChat">
+              <span>&#x2795;</span> 新对话
+            </button>
+            <button class="chat-topbar-btn secondary" id="btnClearHistory">
+              <span>&#x1F5D1;</span> 清空
+            </button>
+          </div>
+
+          <!-- 聊天消息区 -->
+          <div class="chat-area" id="chatArea">
+            <div class="bubble">
+              <div class="bubble-header">
+                <div class="avatar">C</div>
+                <span class="role-name">Copilot 助手</span>
+              </div>
+              <div class="bubble-body">你好！我可以帮你：引用选区、分析数据、清洗、对账、写入报告、写回选区/单元格。</div>
+            </div>
+          </div>
+
+          <!-- 输入区 -->
+          <div class="composer">
+            <!-- 输入行 -->
+            <div class="composer-row">
+              <textarea id="inputArea" placeholder="输入内容（Enter 发送，Shift+Enter 换行）" rows="3"></textarea>
+              <button id="stopBtn" class="secondary" style="display:none">停止</button>
+              <button id="sendBtn" disabled>发送</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 工具页 ===== -->
+        <div class="page" id="pageTools">
+          <div class="tools-wrap">
+            <div class="tools-header">
+              <div class="tools-title">工具箱</div>
+              <div class="tools-desc">快捷操作面板，一键执行常用数据处理任务。</div>
+            </div>
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-title">数据质量</div>
+                <div class="card-desc">扫描空值/重复/类型混合/离群点，并可导出结构化质量报告。</div>
+                <div class="card-actions">
+                  <button class="secondary" id="btnQuality">质量扫描</button>
+                  <button class="secondary" id="btnQualityExport">导出质量表</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">清洗与变形</div>
+                <div class="card-desc">修剪空格、数字规范化、删除空行。默认写入新工作表，不修改原数据。</div>
+                <div class="card-actions">
+                  <button class="secondary" id="btnCleanPreview">清洗预览</button>
+                  <button class="secondary" id="btnCleanApply">应用清洗</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">对账/差异对比</div>
+                <div class="card-desc">当前选区为左表，弹框选择右表区域；可导出结构化差异表。</div>
+                <div class="card-actions">
+                  <button class="secondary" id="btnCompare">对账对比</button>
+                  <button class="secondary" id="btnCompareExport">导出差异表</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">写回</div>
+                <div class="card-desc">将最后一次AI输出写回当前活动单元格（公式/文本自动识别，先预览再确认）。</div>
+                <div class="card-actions">
+                  <button class="secondary" id="btnWriteBack">写回单元格</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">生成图表</div>
+                <div class="card-desc">基于当前选区数据自动生成图表（柱状图/折线图/饼图/散点图/条形图）。</div>
+                <div class="card-actions">
+                  <select id="chartTypeSelect" style="height:28px;padding:0 var(--space-sm);border:1px solid var(--neutral-4);border-radius:var(--radius-sm);background:var(--neutral-1);font-size:var(--font-size-xs);font-family:var(--font-family);cursor:pointer;">
+                    <option value="line">折线图</option>
+                    <option value="column">柱状图</option>
+                    <option value="bar">条形图</option>
+                    <option value="pie">饼图</option>
+                    <option value="scatter">散点图</option>
+                  </select>
+                  <button class="secondary" id="btnGenChart">生成图表</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">会话管理</div>
+                <div class="card-desc">打开"会话管理"窗口进行切换、重命名、删除、导入导出。</div>
+                <div class="card-actions">
+                  <button class="secondary" id="btnOpenSessions">打开会话管理</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 会话管理页 ===== -->
+        <div class="page" id="pageSessions">
+          <div class="sessions-wrap">
+            <div class="cfg-header">
+              <div class="cfg-title">会话管理</div>
+              <div class="cfg-help">所有会话持久化到本机，支持查看、搜索、导入/导出。</div>
+            </div>
+            <div class="card">
+              <div class="card-actions" style="margin-bottom:var(--space-md);flex-wrap:wrap;">
+                <button class="secondary" id="btnNewSession">新建会话</button>
+                <button class="secondary" id="btnExportSessions">导出JSON</button>
+                <button class="secondary" id="btnImportSessions">导入JSON</button>
+                <button class="secondary" id="btnReloadSessions">刷新</button>
+              </div>
+              <input id="sessionSearch" placeholder="搜索会话名称..." style="margin-bottom:var(--space-md);width:100%;max-width:400px" />
+              <div class="session-list" id="sessionList">
+                <div class="session-empty">暂无会话记录</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 配置页 ===== -->
+        <div class="page" id="pageConfig">
+          <div class="cfg-wrap">
+            <div class="cfg-header">
+              <div class="cfg-title">设置</div>
+              <div class="cfg-help">管理模型注册、对话参数与个人偏好。</div>
+            </div>
+            <div class="cfg-layout">
+              <div class="cfg-side-nav">
+                <div class="cfg-nav">
+                  <button class="cfg-tab active" id="cfgTabModels">
+                    <span>模型管理</span>
+                    <span class="cfg-tab-badge" id="modelCount">0 个</span>
+                  </button>
+                  <button class="cfg-tab" id="cfgTabAddModel">
+                    <span>添加模型</span>
+                    <span class="cfg-tab-badge">新增</span>
+                  </button>
+                  <button class="cfg-tab" id="cfgTabChat">
+                    <span>对话设置</span>
+                    <span class="badge">对话</span>
+                  </button>
+                  <button class="cfg-tab" id="cfgTabPrefs">
+                    <span>偏好设置</span>
+                    <span class="badge">偏好</span>
+                  </button>
+                </div>
+              </div>
+              <div class="cfg-main">
+                <!-- ===== Tab 1: 模型管理 ===== -->
+                <div class="cfg-section active" id="cfgSectionModels">
+                  <div class="cfg-section-head">
+                    <div class="cfg-section-name">模型管理</div>
+                    <div class="cfg-section-desc">查看已注册的模型，点击切换为当前活动模型。</div>
+                  </div>
+
+                  <!-- 已注册模型列表 -->
+                  <div class="model-list" id="modelList">
+                    <div class="model-list-header">
+                      <span>已注册模型</span>
+                      <div class="model-list-actions">
+                        <button id="btnAddModel">+ 添加新模型</button>
+                      </div>
+                    </div>
+                    <div class="model-table-header">
+                      <span>别名</span>
+                      <span>厂商</span>
+                      <span>模型名称</span>
+                      <span>连通状态</span>
+                      <span>操作</span>
+                    </div>
+                    <div class="model-empty" id="modelListEmpty">暂无已注册模型</div>
+                  </div>
+                </div>
+
+                <!-- ===== Tab 2: 添加/编辑模型 ===== -->
+                <div class="cfg-section" id="cfgSectionAddModel">
+                  <button class="back-link" id="btnBackToModels">&larr; 返回模型列表</button>
+                  <div class="cfg-section-head">
+                    <div class="cfg-section-name" id="modelFormTitle">添加模型</div>
+                    <div class="cfg-section-desc">填写模型信息并保存。选择厂商后会自动填充 Endpoint 与模型名称。</div>
+                  </div>
+                  <div class="cfg-grid">
+                    <div class="cfg-row">
+                      <div class="cfg-label">别名</div>
+                      <div class="cfg-control">
+                        <input id="cfgAlias" placeholder="例如：我的 DeepSeek" />
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">厂商</div>
+                      <div class="cfg-control">
+                        <select id="cfgVendor" style="max-width:250px">
+                          <option value="">请选择厂商</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">API Endpoint</div>
+                      <div class="cfg-control">
+                        <input id="cfgBaseUrl" placeholder="https://..." />
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">模型名称</div>
+                      <div class="cfg-control">
+                        <select id="cfgModel" style="max-width:300px">
+                          <option value="">请先选择厂商</option>
+                        </select>
+                        <input id="cfgModelCustom" placeholder="或手动输入模型名" style="max-width:300px;margin-top:4px;display:none" />
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">API Key</div>
+                      <div class="cfg-control">
+                        <input id="cfgApiKey" type="password" placeholder="留空表示不修改" />
+                        <div class="cfg-hint" id="cfgApiKeyHint">未配置</div>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">默认流式输出</div>
+                      <div class="cfg-control">
+                        <label style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;height:32px">
+                          <input type="checkbox" id="cfgStreamDefault" checked />
+                          <span style="font-size:var(--font-size-md)">启用流式输出（实时显示）</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cfg-footer">
+                    <button class="secondary" id="btnTestConnection">测试连接</button>
+                    <button class="secondary" id="btnModelFormReset">重置</button>
+                    <button class="danger" id="btnModelFormDelete" style="display:none">删除模型</button>
+                    <button id="btnModelFormSave">保存模型</button>
+                  </div>
+                </div>
+
+                <!-- ===== Tab 3: 对话设置 ===== -->
+                <div class="cfg-section" id="cfgSectionChat">
+                  <div class="cfg-section-head">
+                    <div class="cfg-section-name">对话设置</div>
+                    <div class="cfg-section-desc">配置历史上下文、聊天界面外观与角色名称。</div>
+                  </div>
+                  <div class="cfg-grid">
+                    <div class="cfg-row">
+                      <div class="cfg-label">启用历史上下文</div>
+                      <div class="cfg-control">
+                        <label style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;height:32px">
+                          <input type="checkbox" id="cfgHistoryEnabled" checked />
+                          <span style="font-size:var(--font-size-md)">携带历史对话</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">最大消息数</div>
+                      <div class="cfg-control">
+                        <input type="number" id="cfgHistoryMaxMessages" value="10" min="1" max="50" />
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">最大字符数</div>
+                      <div class="cfg-control">
+                        <input type="number" id="cfgHistoryMaxChars" value="12000" min="1000" max="50000" />
+                        <div class="cfg-hint">粗略保护，避免提示词爆炸</div>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">字体大小</div>
+                      <div class="cfg-control">
+                        <select id="cfgFontSize" style="max-width:150px">
+                          <option value="10">10pt</option>
+                          <option value="11">11pt</option>
+                          <option value="12" selected>12pt</option>
+                          <option value="13">13pt</option>
+                          <option value="14">14pt</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">用户角色名</div>
+                      <div class="cfg-control">
+                        <input id="cfgUserRoleName" value="我" />
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">助手角色名</div>
+                      <div class="cfg-control">
+                        <input id="cfgAssistantRoleName" value="Copilot 助手" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cfg-footer">
+                    <button class="secondary" id="btnChatSettingsReset">重置</button>
+                    <button id="btnChatSettingsSave">保存对话设置</button>
+                  </div>
+                </div>
+
+                <!-- ===== Tab 3: 偏好设置 ===== -->
+                <div class="cfg-section" id="cfgSectionPrefs">
+                  <div class="cfg-section-head">
+                    <div class="cfg-section-name">偏好设置</div>
+                    <div class="cfg-section-desc">个性化设置与行为偏好。</div>
+                  </div>
+                  <div class="cfg-grid">
+                    <div class="cfg-row">
+                      <div class="cfg-label">自动分析选区</div>
+                      <div class="cfg-control">
+                        <label style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;height:32px">
+                          <input type="checkbox" id="cfgAutoAnalyze" />
+                          <span style="font-size:var(--font-size-md)">选区变化时自动分析</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">显示欢迎消息</div>
+                      <div class="cfg-control">
+                        <label style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;height:32px">
+                          <input type="checkbox" id="cfgWelcomeMsg" checked />
+                          <span style="font-size:var(--font-size-md)">首次打开时显示欢迎</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="cfg-row">
+                      <div class="cfg-label">操作确认</div>
+                      <div class="cfg-control">
+                        <label style="display:flex;align-items:center;gap:var(--space-sm);cursor:pointer;height:32px">
+                          <input type="checkbox" id="cfgConfirmBeforeApply" checked />
+                          <span style="font-size:var(--font-size-md)">写入/修改操作前确认</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cfg-footer">
+                    <button class="secondary" id="btnPrefsReset">重置</button>
+                    <button id="btnPrefsSave">保存偏好</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 日志弹窗 ========== -->
+    <div class="mask" id="logMask" style="display:none">
+      <div class="modal" style="max-width:800px;width:90%;">
+        <div class="modal-header">
+          <div class="modal-title">运行日志</div>
+          <div style="display:flex;gap:var(--space-sm);align-items:center;">
+            <input id="logSearch" placeholder="搜索日志..." style="height:24px;padding:0 var(--space-sm);border:1px solid var(--neutral-4);border-radius:var(--radius-sm);background:var(--neutral-1);font-size:var(--font-size-xs);width:200px;font-family:var(--font-family);" />
+            <select id="logFilter" style="height:24px;padding:0 var(--space-sm);border:1px solid var(--neutral-4);border-radius:var(--radius-sm);background:var(--neutral-1);font-size:var(--font-size-xs);font-family:var(--font-family);cursor:pointer;">
+              <option value="all">全部</option>
+              <option value="out">发送(>>>)</option>
+              <option value="in">接收(<<<)</option>
+              <option value="sys">系统</option>
+            </select>
+            <button class="secondary" id="btnExportLog" style="padding:2px 8px;font-size:var(--font-size-xs);">导出</button>
+            <button class="secondary" id="btnClearLog" style="padding:2px 8px;font-size:var(--font-size-xs);">清空</button>
+            <button class="secondary" id="closeLogModal" style="padding:2px 8px;font-size:var(--font-size-xs);">关闭</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div id="logContent" style="height:450px;overflow:auto;border:1px solid var(--neutral-4);border-radius:var(--radius-md);padding:var(--space-md);font-family:Consolas,monospace;font-size:var(--font-size-sm);white-space:pre-wrap;background:var(--neutral-8);color:#e8eaed"></div>
+          <div style="margin-top:var(--space-xs);font-size:var(--font-size-xs);color:var(--neutral-5);">
+            <span id="logCount">0</span> 条日志
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Toast 通知容器 ========== -->
+    <div id="toastEl" class="toast"></div>
+  </div>
+
+  <script>
+    /* ==============================================================
+       Excel Copilot — 主逻辑
+       功能：页面切换、WebView2 Bridge 通信、聊天、配置、工具、日志
+       ============================================================== */
+
+    // ==================== 工具函数 ====================
+
+    /** 生成唯一请求 ID */
+    const newId = () => (crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8)
+
+    /** 获取当前时间戳字符串 */
+    const ts = () => new Date().toLocaleTimeString('zh-CN', { hour12: false })
+
+    // ==================== 日志系统 ====================
+
+    const logContentEl = document.getElementById('logContent')
+    const logMask = document.getElementById('logMask')
+    const logCountEl = document.getElementById('logCount')
+    const logEntries = [] // 存储所有日志条目
+
+    /** 向日志面板追加一行 */
+    function appendLog(direction, type, detail) {
+      const arrow = direction === 'out' ? '>>>' : '<<<'
+      const time = ts()
+      const text = '[' + time + '] ' + arrow + ' [' + type + ']' +
+        (detail ? ' ' + JSON.stringify(detail) : '')
+      logEntries.push({ direction, type, text, time })
+      renderLogEntries()
+    }
+
+    /** 根据过滤条件渲染日志 */
+    function renderLogEntries() {
+      const filter = document.getElementById('logFilter').value
+      const search = (document.getElementById('logSearch').value || '').toLowerCase()
+      let filtered = logEntries
+      if (filter !== 'all') {
+        filtered = filtered.filter(e => e.direction === filter)
+      }
+      if (search) {
+        filtered = filtered.filter(e => e.text.toLowerCase().includes(search))
+      }
+      logContentEl.textContent = filtered.map(e => e.text).join('\n')
+      logContentEl.scrollTop = logContentEl.scrollHeight
+      if (logCountEl) logCountEl.textContent = filtered.length + '/' + logEntries.length
+    }
+
+    // ==================== Toast 通知 ====================
+
+    const toastEl = document.getElementById('toastEl')
+    let toastTimer = null
+
+    /** 显示短暂通知 */
+    function showToast(msg, type) {
+      type = type || 'info'
+      toastEl.textContent = msg
+      toastEl.className = 'toast ' + type + ' show'
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => { toastEl.classList.remove('show') }, 2500)
+    }
+
+    // ==================== 全局错误捕获（防弹衣） ====================
+
+    /** 调试模式开关：生产环境设为 false 可关闭所有 DEBUG 日志 */
+    const DEBUG_MODE = true
+
+    /** 全局未捕获错误拦截 —— 防止单点故障导致整个页面假死 */
+    window.onerror = function (msg, url, line, col, error) {
+      appendLog('sys', 'FATAL', { message: msg, line: line, col: col })
+      console.error('[Global Error]', msg, 'at line', line)
+      return true // 阻止默认处理，页面继续运行
+    }
+
+    /** Promise 未捕获 rejection 拦截 */
+    window.addEventListener('unhandledrejection', function (e) {
+      appendLog('sys', 'UNHANDLED_REJECTION', { reason: e.reason })
+      console.error('[Unhandled Rejection]', e.reason)
+      e.preventDefault()
+    })
+
+    // ==================== WebView2 Bridge ====================
+
+    /** 是否在 WebView2 环境中运行 */
+    const hasBridge = !!(window.chrome && window.chrome.webview)
+
+    /** 向 Host 发送消息的统一入口（带防护） */
+    function sendToHost(type, payload, requestId) {
+      if (!hasBridge) {
+        appendLog('out', type, payload)
+        showToast('当前不在 WebView2 环境中，消息未发送', 'error')
+        return
+      }
+      try {
+        const msg = { type: type }
+        if (requestId) msg.requestId = requestId
+        if (payload !== undefined) msg.payload = payload
+        window.chrome.webview.postMessage(msg)
+        appendLog('out', type, payload)
+      } catch (err) {
+        appendLog('sys', 'SEND_ERROR', { type: type, error: err.message })
+        console.error('[sendToHost error]', type, err)
+        showToast('消息发送失败: ' + type, 'error')
+      }
+    }
+
+    // ==================== 全局状态 ====================
+
+    /** 当前选区上下文（Host 返回的原始数据） */
+    let selectionContext = null
+
+    /** 最后一次 AI 完整输出文本（用于写回/报告） */
+    let lastAiFullText = ''
+
+    /** 会话持久化 */
+    let currentSessionId = null
+    const SESSION_KEY = 'copilot_session_id'
+
+    /** 从 chatArea 收集当前消息 */
+    function collectMessages() {
+      const msgs = []
+      chatArea.querySelectorAll('.bubble').forEach(b => {
+        const role = b.classList.contains('user') ? 'user' : 'ai'
+        const body = b.querySelector('.bubble-body')
+        const text = body ? body.textContent : ''
+        if (text && text !== '你好！我可以帮你：引用选区、分析数据、清洗、对账、写入报告、写回选区/单元格。') {
+          msgs.push({ role, text, ts: Date.now() })
+        }
+      })
+      return msgs
+    }
+
+    /** 保存当前会话到 Host */
+    function saveCurrentSession() {
+      const msgs = collectMessages()
+      if (msgs.length === 0) return
+      // 更新或创建当前会话
+      let session = allSessions.find(s => s.id === currentSessionId)
+      if (session) {
+        session.messages = msgs
+        session.updatedAt = Date.now()
+        session.name = msgs.length > 0 ? msgs[0].text.slice(0, 30) : '未命名'
+      } else {
+        session = {
+          id: currentSessionId || crypto.randomUUID(),
+          name: msgs.length > 0 ? msgs[0].text.slice(0, 30) : '未命名',
+          messages: msgs,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        }
+        allSessions.push(session)
+        currentSessionId = session.id
+      }
+      sendToHost('SAVE_SESSION', allSessions, newId())
+    }
+
+    /** 加载会话（Host 返回后调用） */
+    function handleSessionLoaded(payload) {
+      if (!payload || !Array.isArray(payload)) return
+      allSessions = payload
+      // 恢复最近的会话到聊天区
+      if (allSessions.length > 0 && !currentSessionId) {
+        const latest = allSessions[allSessions.length - 1]
+        if (latest && latest.messages && latest.messages.length > 0) {
+          currentSessionId = latest.id
+          chatArea.innerHTML = ''
+          latest.messages.forEach(m => {
+            addBubble(m.role === 'user' ? 'user' : 'assistant', m.text)
+          })
+          showToast('已恢复上次会话（' + latest.messages.length + ' 条消息）', 'success')
+        }
+      }
+      renderSessionList()
+    }
+
+    /** 当前正在进行的 AI 请求 ID */
+    let currentAiRequestId = null
+
+    /** 当前流式输出是否正在进行 */
+    let isStreaming = false
+
+    /** 当前正在流式写入的气泡 body 元素 */
+    let streamingBubbleBody = null
+
+    /** 当前流式累积的文本 */
+    let streamingText = ''
+
+    /** providers.json 数据缓存 */
+    let providersData = null
+
+    /** 已注册模型列表缓存 */
+    let registrations = []
+
+    /** 当前活动模型注册 ID */
+    let activeRegistrationId = null
+
+    /** 当前正在编辑的模型注册 ID（null 表示新增） */
+    let editingRegistrationId = null
+
+    // ==================== 页面切换 ====================
+
+    const pages = document.querySelectorAll('.page')
+    const railBtns = {
+      chat: document.getElementById('railChat'),
+      tools: document.getElementById('railTools'),
+      sessions: document.getElementById('railSessions'),
+      config: document.getElementById('railConfig')
+    }
+
+    /** 切换到指定页面 */
+    function showPage(pageId) {
+      pages.forEach(p => p.classList.remove('active'))
+      Object.values(railBtns).forEach(b => b.classList.remove('active'))
+      const pageEl = document.getElementById(pageId)
+      if (pageEl) pageEl.classList.add('active')
+      const key = pageId.replace('page', '').toLowerCase()
+      if (railBtns[key]) railBtns[key].classList.add('active')
+    }
+
+    railBtns.chat.addEventListener('click', () => showPage('pageChat'))
+    railBtns.tools.addEventListener('click', () => showPage('pageTools'))
+    railBtns.sessions.addEventListener('click', () => showPage('pageSessions'))
+    railBtns.config.addEventListener('click', () => showPage('pageConfig'))
+
+    // ==================== 配置页 Tab 切换 ====================
+
+    const cfgTabs = document.querySelectorAll('.cfg-tab')
+    const cfgSections = document.querySelectorAll('.cfg-section')
+
+    cfgTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        cfgTabs.forEach(t => t.classList.remove('active'))
+        cfgSections.forEach(s => s.classList.remove('active'))
+        tab.classList.add('active')
+        // 匹配 data-tab 属性或通过 id 映射
+        const targetId = tab.getAttribute('data-tab')
+          || tab.id.replace('cfgTab', 'cfgSection')
+        const el = document.getElementById(targetId)
+        if (el) el.classList.add('active')
+      })
+    })
+
+    // ==================== 日志弹窗 ====================
+
+    document.getElementById('railLogs').addEventListener('click', () => {
+      logMask.style.display = ''
+      renderLogEntries()
+    })
+    document.getElementById('closeLogModal').addEventListener('click', () => {
+      logMask.style.display = 'none'
+    })
+    logMask.addEventListener('click', (e) => {
+      if (e.target === logMask) logMask.style.display = 'none'
+    })
+    document.getElementById('logSearch').addEventListener('input', () => renderLogEntries())
+    document.getElementById('logFilter').addEventListener('change', () => renderLogEntries())
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      logEntries.length = 0
+      logContentEl.textContent = ''
+      renderLogEntries()
+      showToast('日志已清空', 'success')
+    })
+    document.getElementById('btnExportLog').addEventListener('click', () => {
+      if (logEntries.length === 0) { showToast('暂无日志', 'error'); return }
+      const blob = new Blob([logEntries.map(e => e.text).join('\n')], { type: 'text/plain' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'copilot_log_' + new Date().toISOString().slice(0, 19).replace(/:/g, '-') + '.txt'
+      a.click()
+      URL.revokeObjectURL(url)
+      showToast('日志已导出', 'success')
+    })
+
+    // ==================== 聊天功能 ====================
+
+    const chatArea = document.getElementById('chatArea')
+    const inputArea = document.getElementById('inputArea')
+    const sendBtn = document.getElementById('sendBtn')
+    const stopBtn = document.getElementById('stopBtn')
+    const templateSelector = document.getElementById('templateSelector')
+    const attachmentIndicator = document.getElementById('attachmentIndicator')
+
+    /** 获取当前助手角色名 */
+    function getAssistantName() {
+      return document.getElementById('cfgAssistantRoleName').value || 'Copilot 助手'
+    }
+
+    /** 获取当前用户角色名 */
+    function getUserName() {
+      return document.getElementById('cfgUserRoleName').value || '我'
+    }
+
+    /** HTML 转义 */
+    function escapeHtml(s) {
+      const d = document.createElement('div')
+      d.textContent = s
+      return d.innerHTML
+    }
+
+    /** 在聊天区追加一个气泡，返回 body 元素 */
+    function addBubble(role, text, extraClass) {
+      const bubble = document.createElement('div')
+      bubble.className = 'bubble' +
+        (role === 'user' ? ' user' : '') +
+        (extraClass ? ' ' + extraClass : '')
+      const avatarChar = role === 'user' ? (getUserName().charAt(0) || 'U') : 'C'
+      const roleName = role === 'user' ? getUserName() : getAssistantName()
+      bubble.innerHTML =
+        '<div class="bubble-header">' +
+          '<div class="avatar">' + avatarChar + '</div>' +
+          '<span class="role-name">' + roleName + '</span>' +
+        '</div>' +
+        '<div class="bubble-body">' + escapeHtml(text || '') + '</div>'
+      chatArea.appendChild(bubble)
+      chatArea.scrollTop = chatArea.scrollHeight
+      return bubble.querySelector('.bubble-body')
+    }
+
+    /** 更新选区附件指示器 */
+    function updateAttachmentIndicator() {
+      if (selectionContext) {
+        attachmentIndicator.classList.add('visible')
+      } else {
+        attachmentIndicator.classList.remove('visible')
+      }
+    }
+
+    /** 输入框自动增高 */
+    inputArea.addEventListener('input', () => {
+      sendBtn.disabled = !inputArea.value.trim()
+      // 自动增高
+      inputArea.style.height = 'auto'
+      inputArea.style.height = Math.max(56, Math.min(inputArea.scrollHeight, 120)) + 'px'
+    })
+
+    /** Enter 发送（Shift+Enter 换行） */
+    inputArea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !sendBtn.disabled) {
+        e.preventDefault()
+        sendBtn.click()
+      }
+    })
+
+    /** 发送按钮点击 —— 发起 AI_RUN */
+    sendBtn.addEventListener('click', () => {
+      const text = inputArea.value.trim()
+      if (!text) return
+
+      // 创建用户气泡
+      addBubble('user', text)
+
+      // 清空输入框
+      inputArea.value = ''
+      inputArea.style.height = 'auto'
+      sendBtn.disabled = true
+
+      // 创建助手气泡（用于流式输出）
+      streamingBubbleBody = addBubble('assistant', '')
+      streamingText = ''
+      isStreaming = true
+
+      // 显示停止按钮，隐藏发送按钮
+      stopBtn.style.display = ''
+      sendBtn.style.display = 'none'
+
+      // 构造并发送 AI_RUN 消息
+      currentAiRequestId = newId()
+      const payload = {
+        templateId: templateSelector.value,
+        stream: true,
+        userText: text
+      }
+      // 如果有选区上下文，附带发送
+      if (selectionContext) {
+        payload.selectionContext = selectionContext
+      }
+      sendToHost('AI_RUN', payload, currentAiRequestId)
+    })
+
+    /** 停止按钮 —— 取消当前 AI 请求 */
+    stopBtn.addEventListener('click', () => {
+      if (currentAiRequestId) {
+        sendToHost('CANCEL', {}, currentAiRequestId)
+      }
+      finishStreaming()
+      showToast('已取消生成', 'info')
+    })
+
+    /** 结束流式输出状态 */
+    function finishStreaming() {
+      isStreaming = false
+      streamingBubbleBody = null
+      currentAiRequestId = null
+      stopBtn.style.display = 'none'
+      sendBtn.style.display = ''
+      // 每次对话完成后自动保存会话
+      if (!currentSessionId) currentSessionId = crypto.randomUUID()
+      saveCurrentSession()
+    }
+
+    // ==================== 聊天顶栏按钮 ====================
+
+    /** 新对话 */
+    document.getElementById('btnNewChat').addEventListener('click', () => {
+      sendToHost('CLEAR_HISTORY', {}, newId())
+      chatArea.innerHTML = ''
+      addBubble('assistant', '新会话已开始。')
+      showToast('已开始新会话', 'success')
+    })
+
+    /** 清空历史 */
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      sendToHost('CLEAR_HISTORY', {}, newId())
+      chatArea.innerHTML = ''
+      addBubble('assistant', '会话历史已清除。')
+      showToast('历史已清除', 'success')
+    })
+
+    // ==================== 工具页按钮绑定 ====================
+
+    /** 待执行动作（获取选区成功后自动执行） */
+    window._pendingAction = null
+
+    /** 通用：获取选区后执行指定动作 */
+    function autoGetSelectionThen(action) {
+      showPage('pageChat')
+      showToast('正在获取选区数据...', 'info')
+      window._pendingAction = action
+      const rid = newId()
+      sendToHost('GET_SELECTION_CONTEXT', { maxRows: 50, maxCols: 20, maxChars: 50000 }, rid)
+    }
+
+    /** 执行待定动作 */
+    function executePendingAction() {
+      const action = window._pendingAction
+      if (!action) return
+      window._pendingAction = null
+
+      // 图表生成不走 AI_RUN，直接调用 CHART_PREVIEW
+      if (action.templateId === '__chart__') {
+        sendToHost('CHART_PREVIEW', {
+          chartType: action.chartType || 'line',
+          title: 'Excel Copilot 图表'
+        }, newId())
+        showToast('正在生成图表...', 'info')
+        return
+      }
+
+      // 正常 AI 任务
+      const rid = newId()
+      currentAiRequestId = rid
+      streamingBubbleBody = addBubble('assistant', '')
+      streamingText = ''
+      isStreaming = true
+      stopBtn.style.display = ''
+      sendBtn.style.display = 'none'
+      sendToHost('AI_RUN', {
+        templateId: action.templateId,
+        stream: true,
+        userText: action.userText,
+        selectionContext: selectionContext
+      }, rid)
+    }
+
+    /** 质量扫描 */
+    document.getElementById('btnQuality').addEventListener('click', () => {
+      autoGetSelectionThen({
+        templateId: 'quality_scan',
+        userText: '请对当前选区数据进行质量扫描，检查空值、重复、类型混合、离群点等问题。'
+      })
+    })
+
+    /** 导出质量表 */
+    document.getElementById('btnQualityExport').addEventListener('click', () => {
+      if (!lastAiFullText) { showToast('暂无可写入内容，请先完成一次分析', 'error'); return }
+      sendToHost('WRITE_REPORT_SHEET', { title: '数据质量报告', content: lastAiFullText }, newId())
+      showToast('正在写入质量报告...', 'info')
+    })
+
+    /** 清洗预览 */
+    document.getElementById('btnCleanPreview').addEventListener('click', () => {
+      autoGetSelectionThen({
+        templateId: 'clean_preview',
+        userText: '请对当前选区数据进行清洗预览：修剪空格、数字规范化、删除空行。列出所有变更。'
+      })
+    })
+
+    /** 应用清洗 */
+    document.getElementById('btnCleanApply').addEventListener('click', () => {
+      if (!lastAiFullText) { showToast('暂无可写入内容，请先完成清洗预览', 'error'); return }
+      sendToHost('WRITE_TABLE_SHEET', { title: '清洗结果', content: lastAiFullText }, newId())
+      showToast('正在写入清洗结果...', 'info')
+    })
+
+    /** 对账对比 */
+    document.getElementById('btnCompare').addEventListener('click', () => {
+      autoGetSelectionThen({
+        templateId: 'compare',
+        userText: '请对当前选区数据进行分析，给出结构化摘要，便于后续对账。'
+      })
+    })
+
+    /** 导出差异表 */
+    document.getElementById('btnCompareExport').addEventListener('click', () => {
+      if (!lastAiFullText) { showToast('暂无可写入内容，请先完成对账', 'error'); return }
+      sendToHost('WRITE_TABLE_SHEET', { title: '差异对比结果', content: lastAiFullText }, newId())
+      showToast('正在写入差异表...', 'info')
+    })
+
+    /** 写回单元格 */
+    document.getElementById('btnWriteBack').addEventListener('click', () => {
+      if (!lastAiFullText) { showToast('暂无可写回内容，请先完成一次对话', 'error'); return }
+      sendToHost('WRITE_BACK_CELL', { text: lastAiFullText }, newId())
+      showToast('正在写回单元格...', 'info')
+    })
+
+    /** 生成图表 */
+    document.getElementById('btnGenChart').addEventListener('click', () => {
+      autoGetSelectionThen({
+        templateId: '__chart__',
+        userText: '',
+        chartType: document.getElementById('chartTypeSelect').value
+      })
+    })
+
+    /** 打开会话管理 */
+    document.getElementById('btnOpenSessions').addEventListener('click', () => {
+      showPage('pageSessions')
+    })
+
+    // ==================== 会话管理 ====================
+
+    /** 所有会话数据（从 Host 加载） */
+    let allSessions = []
+    let sessionSortField = 'updatedAt'
+    let sessionSortAsc = false
+
+    /** 渲染会话列表 */
+    function renderSessionList(filter) {
+      const listEl = document.getElementById('sessionList')
+      let filtered = allSessions
+      if (filter) {
+        const q = filter.toLowerCase()
+        filtered = filtered.filter(s => (s.name || '').toLowerCase().includes(q))
+      }
+      // 排序
+      filtered.sort((a, b) => {
+        let va = a[sessionSortField] || 0
+        let vb = b[sessionSortField] || 0
+        return sessionSortAsc ? va - vb : vb - va
+      })
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="session-empty">暂无会话记录</div>'
+        return
+      }
+      listEl.innerHTML = ''
+      filtered.forEach(s => {
+        const item = document.createElement('div')
+        item.className = 'session-item' + (s.id === currentSessionId ? ' active' : '')
+        const msgCount = (s.messages || []).length
+        const rounds = Math.ceil(msgCount / 2)
+        const created = s.createdAt ? new Date(s.createdAt).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''
+        const updated = s.updatedAt ? new Date(s.updatedAt).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''
+        item.innerHTML =
+          '<div class="session-item-name" title="' + escapeHtml(s.name || '未命名') + '">' + escapeHtml(s.name || '未命名') + '</div>' +
+          '<div class="session-item-meta">' + rounds + '轮 · ' + created + '</div>' +
+          '<div class="session-item-actions">' +
+            '<button class="del-btn" title="删除">🗑️</button>' +
+          '</div>'
+        // 双击查看
+        item.addEventListener('dblclick', () => {
+          currentSessionId = s.id
+          chatArea.innerHTML = ''
+          if (s.messages) {
+            s.messages.forEach(m => {
+              addBubble(m.role === 'user' ? 'user' : 'assistant', m.text)
+            })
+          }
+          showPage('pageChat')
+          showToast('已加载会话：' + (s.name || '未命名'), 'success')
+        })
+        // 删除
+        item.querySelector('.del-btn').addEventListener('click', (e) => {
+          e.stopPropagation()
+          allSessions = allSessions.filter(x => x.id !== s.id)
+          saveAllSessions()
+          renderSessionList(document.getElementById('sessionSearch').value)
+          showToast('会话已删除', 'success')
+        })
+        listEl.appendChild(item)
+      })
+    }
+
+    /** 保存所有会话到 Host */
+    function saveAllSessions() {
+      sendToHost('SAVE_SESSION', allSessions, newId())
+    }
+
+    /** 修改 handleSessionLoaded to store all sessions */
+    // (This will be handled separately - just update allSessions and render)
+
+    document.getElementById('btnNewSession').addEventListener('click', () => {
+      currentSessionId = crypto.randomUUID()
+      chatArea.innerHTML = ''
+      addBubble('assistant', '新会话已开始。')
+      showPage('pageChat')
+      showToast('已开始新会话', 'success')
+    })
+
+    document.getElementById('btnExportSessions').addEventListener('click', () => {
+      if (allSessions.length === 0) { showToast('暂无会话可导出', 'error'); return }
+      const blob = new Blob([JSON.stringify(allSessions, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'copilot_sessions_' + new Date().toISOString().slice(0, 10) + '.json'
+      a.click()
+      URL.revokeObjectURL(url)
+      showToast('会话已导出', 'success')
+    })
+
+    document.getElementById('btnImportSessions').addEventListener('click', () => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = '.json'
+      input.onchange = (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+        const reader = new FileReader()
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result)
+            if (!Array.isArray(imported)) throw new Error('格式错误')
+            allSessions = allSessions.concat(imported)
+            saveAllSessions()
+            renderSessionList()
+            showToast('已导入 ' + imported.length + ' 个会话', 'success')
+          } catch (err) {
+            showToast('导入失败: ' + err.message, 'error')
+          }
+        }
+        reader.readAsText(file)
+      }
+      input.click()
+    })
+
+    document.getElementById('btnReloadSessions').addEventListener('click', () => {
+      sendToHost('LOAD_SESSION', {}, newId())
+      showToast('正在刷新...', 'info')
+    })
+
+    document.getElementById('sessionSearch').addEventListener('input', (e) => {
+      renderSessionList(e.target.value)
+    })
+
+    // ==================== 左侧导航快捷按钮 ====================
+
+    /** 引用选区 */
+    document.getElementById('railSel').addEventListener('click', () => {
+      sendToHost('GET_SELECTION_CONTEXT', { maxRows: 50, maxCols: 20, maxChars: 50000 }, newId())
+      showToast('正在获取选区...', 'info')
+    })
+
+    // 顶栏引用选区按钮（与 railSel 相同逻辑）
+    document.getElementById('btnRefSel').addEventListener('click', () => {
+      sendToHost('GET_SELECTION_CONTEXT', { maxRows: 50, maxCols: 20, maxChars: 50000 }, newId())
+      showToast('正在获取选区...', 'info')
+    })
+
+    /** 分析选区 —— 自动获取选区后直接分析 */
+    document.getElementById('railAnalyze').addEventListener('click', () => {
+      autoGetSelectionThen({
+        templateId: 'selection_analyze',
+        userText: '请对当前选区数据做快速分析，并给出异常/风险点与建议。'
+      })
+    })
+
+    /** 写入报告 */
+    document.getElementById('railReport').addEventListener('click', () => {
+      if (!lastAiFullText) { showToast('暂无可写入内容，请先完成一次分析', 'error'); return }
+      sendToHost('WRITE_REPORT_SHEET', { title: 'Excel Copilot \u00b7 AI 报告', content: lastAiFullText }, newId())
+      showToast('正在写入报告...', 'info')
+    })
+
+    // ==================== 配置页 - 模型管理 ====================
+
+    // UI 偏好本地存储（C# AiSettings 暂不支持这些字段）
+    const UI_PREFS_KEY = 'ExcelCopilotAI_UIPrefs'
+
+    function loadUiPrefs() {
+      try {
+        const raw = localStorage.getItem(UI_PREFS_KEY)
+        return raw ? JSON.parse(raw) : {}
+      } catch { return {} }
+    }
+
+    function saveUiPrefs(prefs) {
+      try {
+        const existing = loadUiPrefs()
+        Object.assign(existing, prefs)
+        localStorage.setItem(UI_PREFS_KEY, JSON.stringify(existing))
+      } catch {}
+    }
+
+    const cfgVendor = document.getElementById('cfgVendor')
+    const cfgBaseUrl = document.getElementById('cfgBaseUrl')
+    const cfgModel = document.getElementById('cfgModel')
+    const cfgModelCustom = document.getElementById('cfgModelCustom')
+    const cfgApiKey = document.getElementById('cfgApiKey')
+    const cfgApiKeyHint = document.getElementById('cfgApiKeyHint')
+    const cfgStreamDefault = document.getElementById('cfgStreamDefault')
+    const cfgAlias = document.getElementById('cfgAlias')
+    const chatModelSelector = document.getElementById('chatModelSelector')
+
+    /** 从 appassets.local 加载 providers.json 填充厂商下拉框（带超时和内联兜底） */
+    function loadProviders() {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 3000)
+
+      fetch('https://appassets.local/providers.json', { signal: controller.signal })
+        .then(r => r.ok ? r.json() : Promise.reject('HTTP ' + r.status))
+        .then(data => {
+          clearTimeout(timeout)
+          providersData = data
+          if (data && data.providers) {
+            populateVendorDropdown(data.providers)
+            appendLog('sys', 'PROVIDERS_LOADED', { count: data.providers.length })
+          }
+        })
+        .catch(() => {
+          clearTimeout(timeout)
+          appendLog('sys', 'PROVIDERS_LOAD_ERROR', { message: '使用内联兜底厂商列表' })
+          // 内联兜底厂商列表
+          populateVendorDropdown([
+            { vendor: 'DeepSeek', endpoint: 'https://api.deepseek.com', models: ['deepseek-v3', 'deepseek-r1'] },
+            { vendor: '阿里云百炼', endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-max', 'qwen-plus', 'qwen-turbo'] },
+            { vendor: 'OpenAI', endpoint: 'https://api.openai.com/v1', models: ['gpt-4o', 'gpt-4o-mini'] },
+            { vendor: '智谱AI', endpoint: 'https://open.bigmodel.cn/api/paas/v4', models: ['glm-4-plus', 'glm-4-flash'] },
+            { vendor: '月之暗面', endpoint: 'https://api.moonshot.cn/v1', models: ['moonshot-v1-8k', 'moonshot-v1-32k'] },
+            { vendor: '百度千帆', endpoint: 'https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat', models: ['ernie-4.0', 'ernie-3.5'] }
+          ])
+        })
+    }
+
+    /** 填充厂商下拉框 */
+    function populateVendorDropdown(providers) {
+      providers.forEach(p => {
+        const opt = document.createElement('option')
+        opt.value = p.vendor
+        opt.textContent = p.vendor
+        opt.dataset.endpoint = p.endpoint
+        opt.dataset.models = (p.models || []).join(',')
+        cfgVendor.appendChild(opt)
+      })
+    }
+
+    /** 厂商选择变化时自动填充 Endpoint 和模型下拉 */
+    cfgVendor.addEventListener('change', () => {
+      const opt = cfgVendor.selectedOptions[0]
+      if (!opt || !opt.dataset.endpoint) {
+        cfgModel.innerHTML = '<option value="">请先选择厂商</option>'
+        cfgModelCustom.style.display = 'none'
+        return
+      }
+      cfgBaseUrl.value = opt.dataset.endpoint || ''
+      const models = (opt.dataset.models || '').split(',').filter(m => m.trim())
+      cfgModel.innerHTML = ''
+      if (models.length > 0) {
+        models.forEach(m => {
+          const o = document.createElement('option')
+          o.value = m.trim()
+          o.textContent = m.trim()
+          cfgModel.appendChild(o)
+        })
+        // 添加"自定义"选项
+        const customOpt = document.createElement('option')
+        customOpt.value = '__custom__'
+        customOpt.textContent = '自定义模型...'
+        cfgModel.appendChild(customOpt)
+        cfgModelCustom.style.display = 'none'
+      } else {
+        cfgModel.innerHTML = '<option value="">手动输入</option>'
+        cfgModelCustom.style.display = ''
+        cfgModelCustom.value = ''
+      }
+    })
+
+    // 当选择"自定义模型"时显示手动输入框
+    cfgModel.addEventListener('change', () => {
+      if (cfgModel.value === '__custom__') {
+        cfgModelCustom.style.display = ''
+        cfgModelCustom.focus()
+      } else {
+        cfgModelCustom.style.display = 'none'
+      }
+    })
+
+    /** 渲染已注册模型列表 */
+    function renderModelList() {
+      const listEl = document.getElementById('modelList')
+      const emptyEl = document.getElementById('modelListEmpty')
+      const countEl = document.getElementById('modelCount')
+
+      if (DEBUG_MODE) appendLog('sys', 'DEBUG: renderModelList called, registrations.length=' + registrations.length)
+
+      // 移除旧的模型行（保留 header, table-header 和 empty）
+      listEl.querySelectorAll('.model-row').forEach(r => r.remove())
+
+      countEl.textContent = registrations.length + ' 个'
+
+      if (registrations.length === 0) {
+        emptyEl.style.display = ''
+        return
+      }
+      emptyEl.style.display = 'none'
+
+      registrations.forEach(reg => {
+        const row = document.createElement('div')
+        row.className = 'model-row' +
+          (reg.id === activeRegistrationId ? ' active' : '')
+
+        // 连通状态
+        const configured = !!reg.apiKeyConfigured
+        const statusClass = configured ? 'configured' : 'not-configured'
+        const statusText = configured ? '已配置' : '未配置'
+        const dotColor = configured ? 'green' : 'red'
+
+        row.innerHTML =
+          '<div class="model-row-cell alias" title="' + escapeHtml(reg.alias || reg.model || '未命名') + '">' +
+            escapeHtml(reg.alias || reg.model || '未命名') +
+            (reg.id === activeRegistrationId ? ' <span class="model-row-badge">当前</span>' : '') +
+          '</div>' +
+          '<div class="model-row-cell vendor" title="' + escapeHtml(reg.vendor || '') + '">' +
+            escapeHtml(reg.vendor || '-') +
+          '</div>' +
+          '<div class="model-row-cell model-name" title="' + escapeHtml(reg.model || '') + '">' +
+            escapeHtml(reg.model || '-') +
+          '</div>' +
+          '<div class="model-row-cell status ' + statusClass + '">' +
+            '<span class="status-dot ' + dotColor + '"></span>' +
+            statusText +
+          '</div>' +
+          '<div class="model-row-cell actions">' +
+            '<button class="model-action-btn edit-btn" title="编辑">✏️</button>' +
+            '<button class="model-action-btn delete-btn" title="删除">🗑️</button>' +
+          '</div>'
+
+        // 点击行（非按钮区域）切换为活动模型
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.model-action-btn')) return
+          if (reg.id === activeRegistrationId) return
+          sendToHost('SET_ACTIVE_LLM', { registrationId: reg.id }, newId())
+          showToast('已切换到 ' + (reg.alias || reg.model), 'success')
+        })
+
+        // 编辑按钮
+        row.querySelector('.edit-btn').addEventListener('click', (e) => {
+          e.stopPropagation()
+          populateModelForm(reg)
+          const addModelTab = document.getElementById('cfgTabAddModel')
+          if (addModelTab) addModelTab.click()
+        })
+
+        // 删除按钮
+        row.querySelector('.delete-btn').addEventListener('click', (e) => {
+          e.stopPropagation()
+          if (!confirm('确定删除模型 "' + (reg.alias || reg.model || '未命名') + '" 吗？')) return
+          sendToHost('DELETE_LLM_REGISTRATION', { id: reg.id }, newId())
+          showToast('模型已删除', 'success')
+        })
+
+        listEl.appendChild(row)
+      })
+    }
+
+    /** 更新聊天顶栏模型选择器 */
+    function updateChatModelSelector() {
+      chatModelSelector.innerHTML = ''
+      if (registrations.length === 0) {
+        const opt = document.createElement('option')
+        opt.value = ''
+        opt.textContent = '无可用模型'
+        chatModelSelector.appendChild(opt)
+        return
+      }
+      registrations.forEach(reg => {
+        const opt = document.createElement('option')
+        opt.value = reg.id
+        opt.textContent = reg.alias || reg.model || '未命名'
+        if (reg.id === activeRegistrationId) opt.selected = true
+        chatModelSelector.appendChild(opt)
+      })
+    }
+
+    /** 聊天顶栏模型切换 */
+    chatModelSelector.addEventListener('change', () => {
+      const regId = chatModelSelector.value
+      if (!regId) return
+      sendToHost('SET_ACTIVE_LLM', { registrationId: regId }, newId())
+      // C# 端处理完后会主动推送 SETTINGS_LOADED
+      const reg = registrations.find(r => r.id === regId)
+      showToast('已切换到 ' + ((reg && reg.alias) || (reg && reg.model) || '模型'), 'success')
+    })
+
+    /** 填充模型编辑表单 */
+    function populateModelForm(reg) {
+      editingRegistrationId = reg.id || null
+      cfgAlias.value = reg.alias || ''
+      cfgApiKey.value = ''
+      cfgApiKey.placeholder = reg.apiKeyConfigured ? '已配置（留空不修改）' : '未配置'
+      cfgApiKeyHint.textContent = reg.apiKeyConfigured ? '已配置' : '未配置'
+      cfgStreamDefault.checked = reg.streamDefault !== false
+
+      // 尝试匹配 vendor 并填充模型下拉
+      let vendorMatched = false
+      for (const opt of cfgVendor.options) {
+        if (opt.value === reg.vendor) {
+          vendorMatched = true
+          cfgVendor.value = reg.vendor
+          cfgVendor.dispatchEvent(new Event('change'))
+          // change 事件会覆盖 baseUrl 和重建 model 下拉
+          // 必须在 setTimeout 中重新设置
+          setTimeout(() => {
+            cfgBaseUrl.value = reg.baseUrl || ''
+            const modelExists = Array.from(cfgModel.options).some(o => o.value === reg.model)
+            if (modelExists) {
+              cfgModel.value = reg.model
+              cfgModelCustom.style.display = 'none'
+            } else {
+              cfgModel.value = '__custom__'
+              cfgModelCustom.style.display = ''
+              cfgModelCustom.value = reg.model || ''
+            }
+          }, 0)
+          break
+        }
+      }
+      // 如果没有匹配到 vendor，手动设置 baseUrl 和 model
+      if (!vendorMatched) {
+        cfgBaseUrl.value = reg.baseUrl || ''
+        cfgModel.innerHTML = '<option value="">手动输入</option>'
+        cfgModelCustom.style.display = ''
+        cfgModelCustom.value = reg.model || ''
+      }
+
+      // 更新表单标题和按钮
+      document.getElementById('modelFormTitle').textContent = '编辑模型'
+      document.getElementById('btnModelFormDelete').style.display = ''
+      document.getElementById('btnModelFormSave').textContent = '更新模型'
+    }
+
+    /** 重置模型编辑表单 */
+    function resetModelForm() {
+      editingRegistrationId = null
+      cfgAlias.value = ''
+      cfgVendor.value = ''
+      cfgBaseUrl.value = ''
+      cfgModel.innerHTML = '<option value="">请先选择厂商</option>'
+      cfgModelCustom.value = ''
+      cfgModelCustom.style.display = 'none'
+      cfgApiKey.value = ''
+      cfgApiKey.placeholder = '留空表示不修改'
+      cfgApiKeyHint.textContent = '未配置'
+      cfgStreamDefault.checked = true
+      document.getElementById('modelFormTitle').textContent = '添加模型'
+      document.getElementById('btnModelFormDelete').style.display = 'none'
+      document.getElementById('btnModelFormSave').textContent = '保存模型'
+    }
+
+    // ==================== 模型管理页按钮事件 ====================
+
+    /** "添加新模型" 按钮 —— 切换到添加模型 tab 并重置表单 */
+    document.getElementById('btnAddModel').addEventListener('click', () => {
+      resetModelForm()
+      const addModelTab = document.getElementById('cfgTabAddModel')
+      if (addModelTab) addModelTab.click()
+    })
+
+    /** "返回模型列表" 按钮 —— 切换回模型管理 tab */
+    document.getElementById('btnBackToModels').addEventListener('click', () => {
+      const modelsTab = document.getElementById('cfgTabModels')
+      if (modelsTab) modelsTab.click()
+    })
+
+    /** 保存模型 —— UPSERT_LLM_REGISTRATION */
+    document.getElementById('btnModelFormSave').addEventListener('click', () => {
+      const payload = {
+        alias: cfgAlias.value.trim(),
+        vendor: cfgVendor.value,
+        baseUrl: cfgBaseUrl.value.trim(),
+        model: cfgModel.value === '__custom__' ? cfgModelCustom.value.trim() : cfgModel.value.trim(),
+        apiKey: cfgApiKey.value.trim() || null,
+        streamDefault: cfgStreamDefault.checked
+      }
+      if (editingRegistrationId) {
+        payload.id = editingRegistrationId
+      }
+      sendToHost('UPSERT_LLM_REGISTRATION', payload, newId())
+      // C# 端处理完后会主动推送 SETTINGS_LOADED，不需要额外 LOAD_SETTINGS
+      showToast(editingRegistrationId ? '模型已更新' : '模型已添加', 'success')
+      // 保存后重置表单并切换到模型列表
+      resetModelForm()
+      // 切换到模型列表 tab
+      const modelsTab = document.getElementById('cfgTabModels')
+      if (modelsTab) modelsTab.click()
+    })
+
+    /** 删除模型 —— DELETE_LLM_REGISTRATION */
+    document.getElementById('btnModelFormDelete').addEventListener('click', () => {
+      if (!editingRegistrationId) return
+      sendToHost('DELETE_LLM_REGISTRATION', { id: editingRegistrationId }, newId())
+      // C# 端处理完后会主动推送 SETTINGS_LOADED，不需要额外 LOAD_SETTINGS
+      showToast('模型已删除', 'success')
+      resetModelForm()
+      // 切换到模型列表 tab
+      const modelsTab = document.getElementById('cfgTabModels')
+      if (modelsTab) modelsTab.click()
+    })
+
+    /** 重置模型表单 */
+    document.getElementById('btnModelFormReset').addEventListener('click', () => {
+      resetModelForm()
+      showToast('表单已重置', 'info')
+    })
+
+    /** 测试连接 */
+    document.getElementById('btnTestConnection').addEventListener('click', () => {
+      const btn = document.getElementById('btnTestConnection')
+      btn.disabled = true
+      btn.textContent = '测试中...'
+      sendToHost('TEST_CONNECTION', {
+        baseUrl: cfgBaseUrl.value.trim(),
+        model: cfgModel.value === '__custom__' ? cfgModelCustom.value.trim() : cfgModel.value.trim(),
+        apiKey: cfgApiKey.value.trim()
+      }, newId())
+    })
+
+    // ==================== 配置页 - 对话设置保存 ====================
+
+    document.getElementById('btnChatSettingsSave').addEventListener('click', () => {
+      const payload = {
+        udfHistoryEnabled: document.getElementById('cfgHistoryEnabled').checked,
+        udfHistoryMaxMessages: parseInt(document.getElementById('cfgHistoryMaxMessages').value, 10) || 10,
+        udfHistoryMaxChars: parseInt(document.getElementById('cfgHistoryMaxChars').value, 10) || 12000,
+        fontSize: parseInt(document.getElementById('cfgFontSize').value, 10) || 12,
+        userRoleName: document.getElementById('cfgUserRoleName').value.trim(),
+        assistantRoleName: document.getElementById('cfgAssistantRoleName').value.trim()
+      }
+      sendToHost('SAVE_SETTINGS', payload, newId())
+      // 同时保存 UI 偏好到 localStorage
+      saveUiPrefs({
+        fontSize: parseInt(document.getElementById('cfgFontSize').value, 10) || 12,
+        userRoleName: document.getElementById('cfgUserRoleName').value.trim(),
+        assistantRoleName: document.getElementById('cfgAssistantRoleName').value.trim()
+      })
+      showToast('对话设置已保存', 'success')
+    })
+
+    document.getElementById('btnChatSettingsReset').addEventListener('click', () => {
+      document.getElementById('cfgHistoryEnabled').checked = true
+      document.getElementById('cfgHistoryMaxMessages').value = 10
+      document.getElementById('cfgHistoryMaxChars').value = 12000
+      document.getElementById('cfgFontSize').value = '12'
+      document.getElementById('cfgUserRoleName').value = '我'
+      document.getElementById('cfgAssistantRoleName').value = 'Copilot 助手'
+      showToast('对话设置已重置（未保存到 Host）', 'info')
+    })
+
+    // ==================== 配置页 - 偏好设置保存 ====================
+
+    document.getElementById('btnPrefsSave').addEventListener('click', () => {
+      const payload = {
+        autoAnalyze: document.getElementById('cfgAutoAnalyze').checked,
+        welcomeMsg: document.getElementById('cfgWelcomeMsg').checked,
+        confirmBeforeApply: document.getElementById('cfgConfirmBeforeApply').checked
+      }
+      sendToHost('SAVE_SETTINGS', payload, newId())
+      // 同时保存 UI 偏好到 localStorage
+      saveUiPrefs({
+        autoAnalyze: document.getElementById('cfgAutoAnalyze').checked,
+        welcomeMsg: document.getElementById('cfgWelcomeMsg').checked,
+        confirmBeforeApply: document.getElementById('cfgConfirmBeforeApply').checked
+      })
+      showToast('偏好设置已保存', 'success')
+    })
+
+    document.getElementById('btnPrefsReset').addEventListener('click', () => {
+      document.getElementById('cfgAutoAnalyze').checked = false
+      document.getElementById('cfgWelcomeMsg').checked = true
+      document.getElementById('cfgConfirmBeforeApply').checked = true
+      showToast('偏好设置已重置（未保存到 Host）', 'info')
+    })
+
+    // ==================== 更新状态指示器 ====================
+
+    function updateStatusDot() {
+      const dot = document.getElementById('statusDot')
+      const modelLabel = document.getElementById('topbarModel')
+
+      // 查找当前活动模型
+      const activeReg = registrations.find(r => r.id === activeRegistrationId)
+      if (activeReg) {
+        modelLabel.textContent = activeReg.alias || activeReg.model || '未知'
+        if (activeReg.apiKeyConfigured && activeReg.model) {
+          dot.className = 'status-dot green'
+        } else if (activeReg.model) {
+          dot.className = 'status-dot yellow'
+        } else {
+          dot.className = 'status-dot red'
+        }
+      } else if (registrations.length > 0) {
+        modelLabel.textContent = '未选择模型'
+        dot.className = 'status-dot yellow'
+      } else {
+        modelLabel.textContent = '未配置'
+        dot.className = 'status-dot red'
+      }
+    }
+
+    // ==================== Host -> JS 消息处理 ====================
+
+    /** 用 SETTINGS_LOADED 的数据填充配置表单和状态 */
+    function handleSettingsLoaded(payload) {
+      if (!payload) {
+        if (DEBUG_MODE) appendLog('sys', 'DEBUG: handleSettingsLoaded payload 为空!')
+        return
+      }
+
+      // DEBUG: 记录收到的数据
+      if (DEBUG_MODE) appendLog('sys', 'DEBUG: SETTINGS_LOADED received, registrations=' + JSON.stringify(payload.registrations))
+
+      // 更新注册模型列表
+      if (payload.registrations) {
+        registrations = payload.registrations
+        renderModelList()
+        updateChatModelSelector()
+      }
+
+      // 更新活动模型 ID
+      if (payload.activeRegistrationId !== undefined && payload.activeRegistrationId) {
+        activeRegistrationId = payload.activeRegistrationId
+      } else if (registrations.length > 0 && !activeRegistrationId) {
+        // 没有活动模型但有注册项 → 自动激活第一个已配置的模型
+        const firstConfigured = registrations.find(r => r.apiKeyConfigured)
+        const target = firstConfigured || registrations[0]
+        activeRegistrationId = target.id
+        sendToHost('SET_ACTIVE_LLM', { registrationId: target.id }, newId())
+      }
+
+      // 更新状态指示器
+      updateStatusDot()
+
+      // 填充配置表单 - 模型相关
+      if (payload.baseUrl !== undefined) cfgBaseUrl.value = payload.baseUrl
+      // cfgModel 现在是 select，需要特殊处理
+      if (payload.model !== undefined) {
+        const modelExists = Array.from(cfgModel.options).some(o => o.value === payload.model)
+        if (modelExists) {
+          cfgModel.value = payload.model
+          cfgModelCustom.style.display = 'none'
+        } else {
+          cfgModelCustom.style.display = ''
+          cfgModelCustom.value = payload.model
+        }
+      }
+      cfgApiKey.value = ''
+      cfgApiKey.placeholder = payload.apiKeyConfigured ? '已配置（留空不修改）' : '未配置'
+      cfgApiKeyHint.textContent = payload.apiKeyConfigured ? '已配置' : '未配置'
+      if (payload.streamDefault !== undefined) cfgStreamDefault.checked = payload.streamDefault
+
+      // 上下文管理
+      if (payload.udfHistoryEnabled !== undefined) document.getElementById('cfgHistoryEnabled').checked = payload.udfHistoryEnabled
+      if (payload.udfHistoryMaxMessages !== undefined) document.getElementById('cfgHistoryMaxMessages').value = payload.udfHistoryMaxMessages
+      if (payload.udfHistoryMaxChars !== undefined) document.getElementById('cfgHistoryMaxChars').value = payload.udfHistoryMaxChars
+
+      // 对话窗口配置
+      if (payload.fontSize !== undefined) {
+        document.getElementById('cfgFontSize').value = String(payload.fontSize)
+        document.documentElement.style.setProperty('--font-size-md', payload.fontSize + 'px')
+      }
+      if (payload.userRoleName !== undefined) document.getElementById('cfgUserRoleName').value = payload.userRoleName
+      if (payload.assistantRoleName !== undefined) document.getElementById('cfgAssistantRoleName').value = payload.assistantRoleName
+
+      // 用户喜好
+      if (payload.autoAnalyze !== undefined) document.getElementById('cfgAutoAnalyze').checked = payload.autoAnalyze
+      if (payload.welcomeMsg !== undefined) document.getElementById('cfgWelcomeMsg').checked = payload.welcomeMsg
+      if (payload.confirmBeforeApply !== undefined) document.getElementById('cfgConfirmBeforeApply').checked = payload.confirmBeforeApply
+
+      // UI 偏好从 localStorage 恢复（C# 端暂不存储这些字段）
+      const localPrefs = loadUiPrefs()
+      if (localPrefs.fontSize !== undefined && payload.fontSize === undefined) {
+        document.getElementById('cfgFontSize').value = String(localPrefs.fontSize)
+        document.documentElement.style.setProperty('--font-size-md', localPrefs.fontSize + 'px')
+      }
+      if (localPrefs.userRoleName !== undefined && payload.userRoleName === undefined) {
+        document.getElementById('cfgUserRoleName').value = localPrefs.userRoleName
+      }
+      if (localPrefs.assistantRoleName !== undefined && payload.assistantRoleName === undefined) {
+        document.getElementById('cfgAssistantRoleName').value = localPrefs.assistantRoleName
+      }
+      if (localPrefs.autoAnalyze !== undefined && payload.autoAnalyze === undefined) {
+        document.getElementById('cfgAutoAnalyze').checked = localPrefs.autoAnalyze
+      }
+      if (localPrefs.welcomeMsg !== undefined && payload.welcomeMsg === undefined) {
+        document.getElementById('cfgWelcomeMsg').checked = localPrefs.welcomeMsg
+      }
+      if (localPrefs.confirmBeforeApply !== undefined && payload.confirmBeforeApply === undefined) {
+        document.getElementById('cfgConfirmBeforeApply').checked = localPrefs.confirmBeforeApply
+      }
+
+      // 如果有 registrations，尝试匹配当前 vendor 到编辑表单
+      if (payload.registrations && payload.registrations.length > 0) {
+        const active = payload.registrations.find(r => r.id === payload.activeRegistrationId)
+        if (active) {
+          cfgBaseUrl.value = active.baseUrl || ''
+          cfgAlias.value = active.alias || ''
+          for (const opt of cfgVendor.options) {
+            if (opt.value === active.vendor) {
+              cfgVendor.value = active.vendor
+              cfgVendor.dispatchEvent(new Event('change'))
+              // 等待下拉填充后选中对应模型
+              setTimeout(() => {
+                const modelExists = Array.from(cfgModel.options).some(o => o.value === active.model)
+                if (modelExists) {
+                  cfgModel.value = active.model
+                } else {
+                  cfgModel.value = '__custom__'
+                  cfgModelCustom.style.display = ''
+                  cfgModelCustom.value = active.model || ''
+                }
+              }, 0)
+              break
+            }
+          }
+        }
+      }
+    }
+
+    /** 处理选区上下文 */
+    function handleSelectionContext(payload) {
+      if (!payload) return
+      selectionContext = payload
+      updateAttachmentIndicator()
+      const addr = payload.address || ''
+      const rows = payload.rows || 0
+      const cols = payload.cols || 0
+      showToast('选区已更新：' + (addr || '空') + (addr ? ' (' + rows + 'x' + cols + ')' : ''), 'success')
+
+      // 如果有待执行动作，获取选区成功后自动执行
+      if (window._pendingAction) {
+        executePendingAction()
+      }
+    }
+
+    /** 处理流式增量 */
+    function handleStreamDelta(requestId, payload) {
+      if (requestId !== currentAiRequestId) return
+      if (!streamingBubbleBody) return
+
+      const delta = (payload && payload.text) || ''
+      streamingText += delta
+      streamingBubbleBody.textContent = streamingText
+      chatArea.scrollTop = chatArea.scrollHeight
+    }
+
+    /** 处理 AI 完成 */
+    function handleAiDone(requestId, payload) {
+      if (requestId !== currentAiRequestId) return
+
+      lastAiFullText = streamingText || (payload && payload.text) || ''
+
+      if (streamingBubbleBody) {
+        streamingBubbleBody.textContent = lastAiFullText
+      }
+
+      finishStreaming()
+    }
+
+    /** 处理 AI 错误 */
+    function handleAiError(requestId, payload) {
+      const errMsg = (payload && payload.message) || '未知错误'
+
+      if (streamingBubbleBody && requestId === currentAiRequestId) {
+        streamingBubbleBody.textContent = '[错误] ' + errMsg
+        streamingBubbleBody.closest('.bubble').classList.add('error')
+      } else {
+        addBubble('assistant', '[错误] ' + errMsg, 'error')
+      }
+
+      finishStreaming()
+      showToast('AI 错误：' + errMsg, 'error')
+    }
+
+    /** 处理测试连接结果 */
+    function handleTestResult(payload) {
+      const btn = document.getElementById('btnTestConnection')
+      btn.disabled = false
+      btn.textContent = '测试连接'
+      if (payload && payload.success) {
+        showToast('连接测试成功', 'success')
+      } else {
+        showToast('连接测试失败：' + ((payload && payload.message) || '未知错误'), 'error')
+      }
+    }
+
+    /** 处理历史已清除 */
+    function handleHistoryCleared() {
+      chatArea.innerHTML = ''
+      addBubble('assistant', '会话历史已清除。')
+      showToast('历史已清除', 'success')
+    }
+
+    /** 处理报告已写入 */
+    function handleReportWritten(payload) {
+      showToast('报告已写入工作表', 'success')
+    }
+
+    /** 处理表格已写入 */
+    function handleTableWritten(payload) {
+      showToast('表格已写入工作表', 'success')
+    }
+
+    /** 处理写回完成 */
+    function handleWriteBackDone(payload) {
+      showToast('已写回单元格', 'success')
+    }
+
+    /** 处理独立窗口已打开 */
+    function handleOpenIndependentWindowDone() {
+      showToast('独立窗口已打开', 'info')
+    }
+
+    /** 处理图表预览结果 */
+    function handleChartPreviewResult(payload) {
+      if (!payload) return
+      const name = payload.sheetName || '未知'
+      showToast('图表已生成：' + name, 'success')
+      addBubble('assistant', '图表预览已创建在工作表「' + name + '」中。\n\n如需保留，请在 Excel 中重命名该工作表。如需删除，关闭预览即可。')
+    }
+
+    // ==================== Bridge 消息监听 ====================
+
+    if (hasBridge) {
+      window.chrome.webview.addEventListener('message', (e) => {
+        try {
+          const msg = e.data || {}
+          const type = msg.type
+          const requestId = msg.requestId
+          const payload = msg.payload
+
+          // 记录所有入站消息到日志
+          appendLog('in', type, payload)
+
+          // 根据消息类型分发处理（每个 handler 独立 try-catch，防止单个故障扩散）
+          switch (type) {
+            case 'SETTINGS_LOADED':
+              try { handleSettingsLoaded(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'SELECTION_CONTEXT':
+              try { handleSelectionContext(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'AI_STREAM_DELTA':
+              try { handleStreamDelta(requestId, payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'AI_DONE':
+              try { handleAiDone(requestId, payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'AI_ERROR':
+              try { handleAiError(requestId, payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'TEST_RESULT':
+              try { handleTestResult(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'HISTORY_CLEARED':
+              try { handleHistoryCleared() } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'REPORT_WRITTEN':
+              try { handleReportWritten(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'TABLE_WRITTEN':
+              try { handleTableWritten(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'WRITE_BACK_DONE':
+              try { handleWriteBackDone(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'OPEN_INDEPENDENT_WINDOW_DONE':
+              try { handleOpenIndependentWindowDone() } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'SESSION_LOADED':
+              try { handleSessionLoaded(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+
+            case 'CHART_PREVIEW_RESULT':
+              try { handleChartPreviewResult(payload) } catch (err) { appendLog('sys', 'HANDLER_ERROR', { type, error: err.message }) }
+              break
+            case 'CHART_CREATED':
+            case 'STYLE_PREVIEW_RESULT':
+            case 'STYLE_APPLIED':
+            case 'CHART_PREVIEW_CANCELLED':
+            case 'STYLE_PREVIEW_CANCELLED':
+              appendLog('sys', type, payload)
+              break
+
+            default:
+              appendLog('sys', 'UNKNOWN_TYPE', { type: type })
+          }
+        } catch (err) {
+          // 消息解析层错误 —— 连日志都写不了时的最后兜底
+          console.error('[Message handler fatal]', err)
+        }
+      })
+
+      // ===== 页面加载完成后通知 Host =====
+      appendLog('sys', 'BRIDGE_DETECTED', { env: 'WebView2' })
+      sendToHost('UI_READY')
+      sendToHost('LOAD_SETTINGS')
+      sendToHost('LOAD_SESSION')
+
+    } else {
+      // 非 WebView2 环境 —— 提示用户
+      appendLog('sys', 'NO_BRIDGE', { message: '当前不在 WebView2 环境中' })
+      showToast('未检测到 WebView2 Bridge，部分功能不可用', 'error')
+      document.getElementById('topbarModel').textContent = '无 Bridge'
+    }
+
+    // ==================== 初始化 ====================
+
+    // 加载 providers.json
+    loadProviders()
+
+    // 初始日志
+    appendLog('sys', 'APP_INIT', { version: '2.0', bridge: hasBridge ? 'WebView2' : 'none' })
+  </script>
+</body>
+</html>

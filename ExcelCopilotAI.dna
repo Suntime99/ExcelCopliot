@@ -1,0 +1,9 @@
+<DnaLibrary Name="ExcelCopilotAI Add-In" RuntimeVersion="v4.0" xmlns="http://schemas.excel-dna.net/addin/2020/07/dnalibrary">
+  <ExternalLibrary Path="ExcelCopilotAI.dll" ExplicitExports="true" LoadFromBytes="true" Pack="true" IncludePdb="false">
+    <ExcelExport ExcelFunctionName="COPILOT" />
+  </ExternalLibrary>
+  <Resource Path="WebUi/index.html" Pack="true" />
+  <Resource Path="WebUi/mini.html" Pack="true" />
+  <Resource Path="WebUi/copilot.html" Pack="true" />
+  <Resource Path="WebUi/providers.json" Pack="true" />
+</DnaLibrary>

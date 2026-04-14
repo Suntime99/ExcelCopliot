@@ -1,0 +1,338 @@
+{
+  "version": "2026-04",
+  "source": "从 providers_full.xlsx 自动补齐配置字段后导出",
+  "providers": [
+    {
+      "vendor": "DeepSeek",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "deepseek-v3",
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "models": [
+        "deepseek-v3",
+        "deepseek-r1"
+      ],
+      "signupUrl": "https://platform.deepseek.com/",
+      "pricingNotePer1M": "参考：V3 输入约2元/输出约8元（以官网为准）",
+      "iconText": "DS",
+      "iconColor": "#111827",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "阿里云百炼",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "qwen-max",
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation",
+      "models": [
+        "qwen-max",
+        "qwen-plus",
+        "qwen-turbo",
+        "qwen-coder"
+      ],
+      "signupUrl": "https://bailian.console.aliyun.com/",
+      "pricingNotePer1M": "以百炼控制台计费为准",
+      "iconText": "Ali",
+      "iconColor": "#ff6a00",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "百度千帆",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "ernie-4.0",
+      "endpoint": "https://qianfan.baidubce.com/v2/chat/completions",
+      "models": [
+        "ernie-4.0",
+        "ernie-speed",
+        "ernie-lite"
+      ],
+      "signupUrl": "https://qianfan.cloud.baidu.com/",
+      "pricingNotePer1M": "以千帆控制台计费为准",
+      "iconText": "BD",
+      "iconColor": "#2563eb",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "智谱AI",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "glm-4-flash",
+      "endpoint": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+      "models": [
+        "glm-4-flash",
+        "glm-4",
+        "glm-4-plus"
+      ],
+      "signupUrl": "https://open.bigmodel.cn/",
+      "pricingNotePer1M": "部分模型有免费额度/以官网为准",
+      "iconText": "GLM",
+      "iconColor": "#0ea5e9",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "月之暗面（Kimi）",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "moonshot-v1-8k",
+      "endpoint": "https://api.moonshot.cn/v1/chat/completions",
+      "models": [
+        "moonshot-v1-8k",
+        "moonshot-v1-32k",
+        "moonshot-v1-128k"
+      ],
+      "signupUrl": "https://platform.moonshot.cn/",
+      "pricingNotePer1M": "以官网为准",
+      "iconText": "KM",
+      "iconColor": "#111827",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "硅基流动",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "Qwen/Qwen2.5-72B-Instruct",
+      "endpoint": "https://api.siliconflow.cn/v1/chat/completions",
+      "models": [
+        "Qwen/Qwen2.5-72B-Instruct",
+        "deepseek-ai/DeepSeek-V3"
+      ],
+      "signupUrl": "https://siliconflow.cn/",
+      "pricingNotePer1M": "聚合平台：以平台计费为准",
+      "iconText": "SF",
+      "iconColor": "#16a34a",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "火山引擎（豆包）",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "doubao-pro",
+      "endpoint": "https://api.volcengine.com",
+      "models": [
+        "doubao-pro",
+        "doubao-lite"
+      ],
+      "signupUrl": "https://console.volcengine.com/ark",
+      "pricingNotePer1M": "需在控制台开通，对应服务计费",
+      "iconText": "DB",
+      "iconColor": "#ef4444",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "腾讯混元",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "hunyuan-pro",
+      "endpoint": "https://hunyuan.tencentcloudapi.com",
+      "models": [
+        "hunyuan-pro",
+        "hunyuan-lite"
+      ],
+      "signupUrl": "https://cloud.tencent.com/product/hunyuan",
+      "pricingNotePer1M": "需在腾讯云控制台开通/以官网为准",
+      "iconText": "HY",
+      "iconColor": "#06b6d4",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "OpenAI",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "gpt-4o-mini",
+      "endpoint": "https://api.openai.com/v1/chat/completions",
+      "models": [
+        "gpt-4o-mini",
+        "gpt-4o"
+      ],
+      "signupUrl": "https://platform.openai.com/",
+      "pricingNotePer1M": "以官方计费为准",
+      "iconText": "OAI",
+      "iconColor": "#10b981",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Anthropic",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "claude-3-5-sonnet-latest",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "models": [
+        "claude-3-5-sonnet-latest",
+        "claude-3-opus-latest"
+      ],
+      "signupUrl": "https://console.anthropic.com/",
+      "pricingNotePer1M": "以官方计费为准",
+      "iconText": "CL",
+      "iconColor": "#111827",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Google Gemini",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "gemini-1.5-pro",
+      "endpoint": "https://generativelanguage.googleapis.com",
+      "models": [
+        "gemini-1.5-pro",
+        "gemini-2.0-flash"
+      ],
+      "signupUrl": "https://aistudio.google.com/",
+      "pricingNotePer1M": "以官方计费为准",
+      "iconText": "G",
+      "iconColor": "#2563eb",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Mistral",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "mistral-small-latest",
+      "endpoint": "https://api.mistral.ai/v1/chat/completions",
+      "models": [
+        "mistral-small-latest",
+        "codestral-latest"
+      ],
+      "signupUrl": "https://console.mistral.ai/",
+      "pricingNotePer1M": "以官方计费为准",
+      "iconText": "MS",
+      "iconColor": "#f97316",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Azure OpenAI",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "(由Deployment名称决定)",
+      "endpoint": "https://{resource-name}.openai.azure.com/openai/deployments/{deployment}/chat/completions?api-version=2024-xx-xx",
+      "models": [
+        "(由Deployment名称决定)"
+      ],
+      "signupUrl": "https://azure.microsoft.com/products/ai-services/openai-service",
+      "pricingNotePer1M": "以 Azure OpenAI 官方计费为准",
+      "iconText": "AZ",
+      "iconColor": "#2563EB",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "OpenRouter(聚合)",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "openai/gpt-4o-mini",
+      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "models": [
+        "openai/gpt-4o-mini",
+        "anthropic/claude-3.5-sonnet",
+        "google/gemini-1.5-pro",
+        "meta-llama/llama-3.1-70b-instruct"
+      ],
+      "signupUrl": "https://openrouter.ai/",
+      "pricingNotePer1M": "聚合平台：以平台计费为准",
+      "iconText": "OR",
+      "iconColor": "#111827",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Together(聚合)",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "meta-llama/Llama-3.1-70B-Instruct-Turbo",
+      "endpoint": "https://api.together.xyz/v1/chat/completions",
+      "models": [
+        "meta-llama/Llama-3.1-70B-Instruct-Turbo",
+        "meta-llama/Llama-3.1-8B-Instruct-Turbo",
+        "Qwen/Qwen2.5-72B-Instruct-Turbo",
+        "mistralai/Mixtral-8x7B-Instruct-v0.1"
+      ],
+      "signupUrl": "https://www.together.ai/",
+      "pricingNotePer1M": "聚合平台：以平台计费为准",
+      "iconText": "TG",
+      "iconColor": "#16A34A",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "Groq(聚合)",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "llama-3.1-70b-versatile",
+      "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+      "models": [
+        "llama-3.1-70b-versatile",
+        "llama-3.1-8b-instant",
+        "mixtral-8x7b-32768",
+        "gemma2-9b-it"
+      ],
+      "signupUrl": "https://console.groq.com/",
+      "pricingNotePer1M": "以平台计费为准",
+      "iconText": "GQ",
+      "iconColor": "#F59E0B",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "讯飞星火",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "spark-xxx",
+      "endpoint": "(以星火开放平台文档为准)",
+      "models": [
+        "spark-xxx"
+      ],
+      "signupUrl": "https://www.xfyun.cn/",
+      "pricingNotePer1M": "以官网为准",
+      "iconText": "XF",
+      "iconColor": "#2563EB",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    },
+    {
+      "vendor": "MiniMax",
+      "tier": "",
+      "compat": "",
+      "priority": 9,
+      "visible": "是",
+      "defaultModel": "abab-xxx",
+      "endpoint": "(以 Minimax 开放平台为准)",
+      "models": [
+        "abab-xxx"
+      ],
+      "signupUrl": "https://www.minimax.chat/",
+      "pricingNotePer1M": "以官网为准",
+      "iconText": "MM",
+      "iconColor": "#111827",
+      "configHint": "非OpenAI兼容：需适配/网关后再用（此处仅作目录）"
+    }
+  ]
+}

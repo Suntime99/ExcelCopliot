@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Copilot · Mini</title>
+  <style>
+    :root{
+      /* 微软 Office 风格配色 */
+      --bg:#ffffff;
+      --panel:#ffffff;
+      --panelAlt:#f8f9fa;
+      --panelHover:#f1f3f4;
+      --border:#d0d3d8;
+      --borderLight:#e8eaed;
+      --text:#1f1f1f;
+      --textSecondary:#5f6368;
+      --textMuted:#9aa0a6;
+      
+      /* Office 主题色 */
+      --brand:#1b6ec2;
+      --brandLight:#4a90d9;
+      --brandDark:#155a96;
+      
+      /* 字体规范 */
+      --uiFontFamily:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",SegoeUI,system-ui,Arial;
+      --uiFontSize:12px;
+      --uiFontSizeSmall:11px;
+      
+      /* 阴影和圆角 */
+      --shadowSm:0 1px 2px rgba(0,0,0,.05);
+      --shadowMd:0 4px 12px rgba(0,0,0,.08);
+      --radiusMd:8px;
+      --radiusLg:12px;
+      --radiusFull:999px;
+    }
+    
+    *{box-sizing:border-box}
+    
+    html,body{
+      height:100%;margin:0;
+      background:var(--bg);color:var(--text);
+      font-family:var(--uiFontFamily);font-size:var(--uiFontSize);
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    
+    .wrap{height:100%;display:flex}
+    
+    /* 侧边栏按钮 - Office Fluent 风格 */
+    .rail{
+      width:48px;
+      border-right:1px solid var(--borderLight);
+      background:linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+      padding:10px 5px;
+      display:flex;flex-direction:column;gap:6px;
+      align-items:center;
+      box-shadow:var(--shadowSm);
+    }
+    .railBtn{
+      width:36px;height:36px;
+      border-radius:var(--radiusMd);
+      border:1px solid var(--borderLight);
+      background:#fff;
+      cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      font-size:14px;
+      color:var(--textSecondary);
+      transition:all 0.15s ease;
+      box-shadow:none;
+    }
+    .railBtn:hover{
+      background:var(--panelHover);
+      border-color:var(--border);
+      transform:scale(1.05);
+    }
+    .railBtn:active{
+      transform:scale(0.98);
+    }
+    .railBtn.primary{
+      background:linear-gradient(180deg, var(--brandLight) 0%, var(--brand) 100%);
+      border-color:rgba(27,110,194,.2);
+      color:#fff;
+      box-shadow:0 2px 8px rgba(27,110,194,.25);
+    }
+    .railBtn.primary:hover{
+      background:linear-gradient(180deg, var(--brand) 0%, var(--brandDark) 100%);
+    }
+    
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    
+    /* 头部区域 */
+    .header{
+      padding:12px 14px;
+      border-bottom:1px solid var(--borderLight);
+      background:linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+    }
+    .name{
+      font-weight:600;
+      font-size:var(--uiFontSize);
+      color:var(--text);
+    }
+    .sub{
+      margin-top:4px;
+      font-size:var(--uiFontSizeSmall);
+      color:var(--textSecondary);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    
+    /* 主体区域 */
+    .body{
+      flex:1;min-height:0;
+      overflow:auto;
+      padding:12px 14px;
+      background:var(--panelAlt);
+    }
+    
+    /* 选区信息标签 */
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 12px;
+      border:1px solid var(--border);
+      border-radius:var(--radiusFull);
+      background:#fff;
+      color:var(--textSecondary);
+      font-size:var(--uiFontSizeSmall);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      box-shadow:var(--shadowSm);
+    }
+    
+    /* 日志区域 */
+    .miniLog{
+      margin-top:14px;
+      padding:10px 12px;
+      background:#fff;
+      border:1px solid var(--borderLight);
+      border-radius:var(--radiusMd);
+      font-size:var(--uiFontSizeSmall);
+      color:var(--textSecondary);
+      white-space:pre-wrap;
+      line-height:1.6;
+      min-height:80px;
+    }
+    
+    /* 状态指示 */
+    .statusIndicator{
+      width:8px;height:8px;
+      border-radius:999px;
+      background:var(--textMuted);
+      flex:0 0 auto;
+    }
+    .statusIndicator.ok{background:var(--brand)}
+    .statusIndicator.error{background:#d93026}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 侧边栏快捷入口 -->
+    <div class="rail" role="navigation" aria-label="快捷工具">
+      <button class="railBtn primary" id="btnOpen" title="打开 Copilot 窗口" aria-label="打开 Copilot 窗口">✦</button>
+      <button class="railBtn" id="btnSel" title="引用选区" aria-label="引用选区">↘</button>
+      <button class="railBtn" id="btnAnalyze" title="分析选区" aria-label="分析选区">∑</button>
+      <button class="railBtn" id="btnReport" title="写入报告" aria-label="写入报告">📝</button>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="main">
+      <div class="header">
+        <div class="name">Excel Copilot</div>
+        <div class="sub" id="bridgeStatus">Bridge: 检测中…</div>
+      </div>
+      <div class="body">
+        <div class="pill" id="selMeta" title="未引用">
+          <span class="statusIndicator" id="selIndicator"></span>
+          <span>选区：未引用</span>
+        </div>
+        <div class="miniLog" id="log">迷你栏：用于快捷入口；完整功能在“Copilot 窗口”。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bridgeStatus = document.getElementById('bridgeStatus')
+    const selMeta = document.getElementById('selMeta')
+    const selIndicator = document.getElementById('selIndicator')
+    const logEl = document.getElementById('log')
+
+    const btnOpen = document.getElementById('btnOpen')
+    const btnSel = document.getElementById('btnSel')
+    const btnAnalyze = document.getElementById('btnAnalyze')
+    const btnReport = document.getElementById('btnReport')
+
+    let lastAiFullText = ''
+    let selectionContext = ''
+    let selectionMeta = ''
+    let lastRequestId = null
+
+    const log = (s) => { 
+      logEl.textContent = s 
+    }
+
+    const hasBridge = !!(window.chrome && window.chrome.webview)
+    if (hasBridge) {
+      bridgeStatus.textContent = 'Bridge: OK'
+      selIndicator.classList.add('ok')
+      
+      window.chrome.webview.addEventListener('message', (e) => {
+        const msg = e.data || {}
+        
+        if (msg.type === 'SETTINGS_LOADED' && msg.payload) {
+          const p = msg.payload
+          const cfg = p.configured ? (p.apiKeyReady ? '已配置' : '已配置但不可用') : '未配置'
+          bridgeStatus.textContent = 'Bridge: OK · ' + cfg + (p.model ? (' · ' + p.model) : '')
+        }
+        
+        if (msg.type === 'SELECTION_CONTEXT' && msg.payload) {
+          const p = msg.payload
+          selectionContext = p.previewTsv || ''
+          selectionMeta = `选区：${p.address || ''}（${p.rows}x${p.cols}）`
+          selMeta.textContent = selectionMeta
+          selMeta.title = selectionMeta
+          selIndicator.classList.add('ok')
+          log('已引用选区。')
+        }
+        
+        if (msg.type === 'AI_DONE' && msg.requestId === lastRequestId) {
+          lastAiFullText = msg.payload?.text || ''
+          log('分析完成，可写入报告。')
+        }
+        
+        if (msg.type === 'AI_ERROR') {
+          selIndicator.classList.remove('ok')
+          log('错误：' + (msg.payload?.message || '未知错误'))
+        }
+      })
+      
+      window.chrome.webview.postMessage({ type: 'UI_READY' })
+      window.chrome.webview.postMessage({ type: 'LOAD_SETTINGS' })
+    } else {
+      bridgeStatus.textContent = 'Bridge: 未检测到'
+      selIndicator.classList.add('error')
+      log('当前不是 WebView2 环境。')
+    }
+
+    const requestSelection = () => {
+      if (!hasBridge) return
+      const rid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())
+      window.chrome.webview.postMessage({ 
+        type: 'GET_SELECTION_CONTEXT', 
+        requestId: rid, 
+        payload: { maxRows: 50, maxCols: 20, maxChars: 50000 } 
+      })
+      selIndicator.classList.remove('ok')
+      log('正在获取选区…')
+    }
+
+    const analyzeSelection = () => {
+      if (!hasBridge) return
+      if (!selectionContext) return log('请先引用选区。')
+      lastRequestId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())
+      window.chrome.webview.postMessage({ 
+        type: 'AI_RUN', 
+        requestId: lastRequestId, 
+        payload: { 
+          templateId: 'selection_analyze', 
+          stream: false, 
+          userText: '请对当前选区数据做快速分析，并给出异常/风险点与建议。', 
+          selectionContext 
+        } 
+      })
+      log('正在分析…')
+    }
+
+    const writeReport = () => {
+      if (!hasBridge) return
+      if (!lastAiFullText) return log('暂无可写入内容，请先完成一次分析。')
+      const rid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())
+      window.chrome.webview.postMessage({ 
+        type: 'WRITE_REPORT_SHEET', 
+        requestId: rid, 
+        payload: { 
+          title: 'Excel Copilot · AI 报告', 
+          content: (selectionMeta ? (selectionMeta + '\n\n') : '') + lastAiFullText 
+        } 
+      })
+      log('已请求写入报告。')
+    }
+
+    btnOpen.addEventListener('click', () => {
+      if (!hasBridge) return
+      window.chrome.webview.postMessage({ type: 'OPEN_INDEPENDENT_WINDOW', requestId: 'mini-' + Date.now(), payload: { analyzeSelection: false } })
+      log('正在打开 Copilot 窗口…')
+    })
+    
+    btnSel.addEventListener('click', requestSelection)
+    btnAnalyze.addEventListener('click', analyzeSelection)
+    btnReport.addEventListener('click', writeReport)
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ExcelCopilotAI</AssemblyName>
+    <RootNamespace>ExcelCopilotAI</RootNamespace>
+    <ExcelDnaAllowAddInPack>true</ExcelDnaAllowAddInPack>
+    <LangVersion>9.0</LangVersion>
+    <ExcelDnaDnaFile>ExcelCopilotAI.dna</ExcelDnaDnaFile>
+    <ExcelAddInName>ExcelCopilotAI</ExcelAddInName>
+    <ExcelAddInFileName>ExcelCopilotAI-AddIn</ExcelAddInFileName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ExcelDna.AddIn" Version="1.7.0" />
+    <PackageReference Include="ExcelDna.Integration" Version="1.7.0" />
+    <PackageReference Include="ExcelDna.Interop" Version="15.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2739.15" />
+  </ItemGroup>
+
+  
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Office.Interop.Excel" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="stdole" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="WebUi\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="ExcelCopilotAI.dna">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
